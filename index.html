@@ -3,152 +3,239 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Catálogo 3D e preços</title>
-<meta name="claude:search" content="Catálogo de ideias de produtos impressos em 3D, com foto e link do modelo de referência, organizado por categoria (utilidades, decoração, embalagens, action figures), com calculadora de custo e preço de venda. Tem três abas: ideias com pesquisa de mercado, tabela de preço que calcula filamento, energia, desgaste, falhas, acabamento e embalagem e sugere preço para Mercado Livre, Shopee, Amazon, TikTok Shop e venda direta, e regras de taxas, frete e embalagem de cada canal. Parecido com uma planilha de precificação de loja maker.">
+<title>iMPRESSORA 3D · Gestão</title>
+<meta name="claude:search" content="Painel de gestão de uma pequena loja de impressão 3D. Tem um catálogo de ideias de produtos em cards com imagem, análise de concorrência e preço de mercado; uma tabela de preço que calcula custo e sugere preço para Mercado Livre, Shopee, Amazon, TikTok Shop e venda direta; e regras de taxas, frete e embalagem de cada canal. Parecido com um painel administrativo de e-commerce.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: oficina organizada, direta, números que decidem
-   IDEA: a etiqueta de um carretel de filamento + a ficha de um trabalho de impressão
-   PICTURE: a calculadora viva, com o custo grande e a barra de composição em camadas
-   COLOUR and TYPE: branco, tinta quase preta, laranja PLA como acento, Archivo largo
-   LAYOUT: régua grossa no topo, calculadora primeiro, catálogo em colunas, ajustes e licenças no fim */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#121316,#eceae6);--mut:light-dark(#5d6168,#a2a5ab);--line:light-dark(#e3e3e0,#2a2c30);--soft:light-dark(#f5f4f1,#1a1b1e);--acc:light-dark(#d9480f,#ff7a3d);--ok:light-dark(#1d7a46,#4cc282);--bad:light-dark(#b42318,#ff6b5e);
+/* VOICE: painel de loja, direto, organizado, números que decidem
+   IDEA: o balcão de uma pequena fábrica: vitrine de peças impressas em camadas + livro-caixa
+   PICTURE: a vitrine de cards com a peça desenhada em camadas de filamento; a calculadora com o custo grande
+   COLOUR and TYPE: cinza-papel de fundo, painéis brancos, menu tinta quase preta, laranja PLA de acento; Archivo largo
+   LAYOUT: menu lateral fixo no computador, barra de abas embaixo no celular, conteúdo em painéis */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0e0f11);--panel:light-dark(#fff,#17181b);--ink:light-dark(#141518,#ecebe7);--mut:light-dark(#62666d,#9da1a8);--line:light-dark(#e2e1dd,#2a2c31);--soft:light-dark(#f7f6f3,#1d1f23);
+--side:#141518;--sideInk:#e9e7e2;--acc:light-dark(#d9480f,#ff7a3d);--ok:light-dark(#1d7a46,#4cc282);--bad:light-dark(#b42318,#ff6b5e);--warn:light-dark(#a15c00,#f0a43a);
 --c0:light-dark(#1c6ea4,#5aa9de);--c1:light-dark(#d9480f,#ff7a3d);--c2:light-dark(#7048b8,#a88be8);--c3:light-dark(#b42350,#ec6a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-header.band{border-top:10px solid var(--ink);padding-bottom:12px}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-stretch:115%;font-weight:800;margin:0;text-wrap:balance}
-h2{font-size:28px;line-height:1.1;font-stretch:112%;font-weight:800;margin:0 0 6px}
-h3{font-size:17px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-stretch:115%;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:21px;line-height:1.15;font-stretch:110%;font-weight:800;margin:0 0 4px}
+h3{font-size:17px;margin:0;line-height:1.25}
 p{margin:.3em 0}.mut{color:var(--mut)}.small{font-size:13.5px}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
-button.pri{background:var(--ink);color:var(--bg)}button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button{min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--panel)}button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{min-height:44px;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input,select{min-height:44px;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel)}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 label{display:block;font-size:13.5px;color:var(--mut);font-weight:600}label>input,label>select{margin-top:3px;color:var(--ink);font-weight:400}
-.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:18px}
+
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:var(--sideInk);display:flex;flex-direction:column;padding:22px 16px;gap:22px}
+.brand{display:flex;gap:12px;align-items:center;padding:0 6px}
+.brand svg{flex:none}.brand b{display:block;font-size:16px;white-space:nowrap;font-stretch:118%;font-weight:800;letter-spacing:.01em}.brand span{font-size:13px;color:#a7a59f}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:#cfccc6;text-decoration:none;font-weight:600}
+.nav a:hover{background:#ffffff12}.nav a[aria-current=page]{background:#ffffff1c;color:#fff;box-shadow:inset 3px 0 0 #ff7a3d}
+.nav svg{flex:none;width:20px;height:20px}.nav .cnt{margin-left:auto;font-size:12.5px;background:#ffffff1a;border-radius:99px;padding:1px 8px}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.sidefoot button,.sidefoot .filebtn{width:100%;justify-content:center;background:transparent;color:var(--sideInk);border-color:#ffffff33}
+.sidefoot button.acc{background:#e8590c;border-color:#e8590c;color:#fff}
+#saveMsg{font-size:13px;color:#a7a59f;text-align:center}
+.main{padding:28px clamp(16px,3vw,40px) 60px}
+.pagehead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.pagehead p{max-width:72ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.stack>*+*{margin-top:18px}
+.tab[hidden]{display:none}
+.mbar{display:none}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:32px;font-stretch:118%;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mut)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.toolbar .search{flex:1 1 240px}.toolbar label{flex:0 1 170px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:40px;border-radius:99px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--cc,var(--mut))}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+
+/* catalog cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 10px 30px -14px #0004;transform:translateY(-2px)}
+.media{position:relative;aspect-ratio:4/3;background:color-mix(in srgb,var(--cc) 14%,var(--panel));overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}.badges,.viewimg{z-index:2}
+.media svg{position:absolute;inset:0;width:100%;height:100%}
+.badges{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;align-items:start}
+.rank{background:var(--ink);color:var(--panel);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.catb{background:var(--panel);color:var(--cc);font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.viewimg{position:absolute;bottom:10px;right:10px;background:#000a;color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:6px 10px;text-decoration:none}
+.cbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cbody h3{font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.t-ver{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}.t-no{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.t-st{background:var(--soft);color:var(--mut)}.t-pq{background:color-mix(in srgb,var(--c0) 15%,transparent);color:var(--c0)}
+.mkt{background:var(--soft);border-radius:11px;padding:10px 12px;font-size:14px;display:grid;gap:7px}
+.mkt .price{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mkt .price b{font-size:17px;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.meter .bars{display:flex;gap:3px}.meter .bars i{width:16px;height:7px;border-radius:2px;background:var(--line)}
+.meter .bars i.on{background:var(--lv)}
+.mkt dl{margin:0;display:grid;gap:5px}.mkt dt{font-weight:700;font-size:12.5px;color:var(--mut)}.mkt dd{margin:0}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.nums div{font-size:12px;color:var(--mut)}.nums b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfoot{display:flex;gap:8px;flex-wrap:wrap}.cfoot>*{flex:1 1 auto}
+.cfoot select{flex:1 1 120px;min-height:40px;font-size:15px}.cfoot button{min-height:40px;font-size:15px}
+.links{font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.avoid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;margin-top:10px}
+.avoid div{border-left:3px solid var(--bad);padding-left:12px;font-size:14.5px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+
+/* calc */
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,2.5vw,32px)}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}.form .full{grid-column:1/-1}
-.res{background:var(--soft);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
-.big{font-size:clamp(44px,7vw,76px);font-weight:800;font-stretch:118%;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stackbar{display:flex;height:22px;border-radius:5px;overflow:hidden;margin:14px 0 8px}
-.stackbar span{display:block;height:100%}
+.res{background:var(--soft);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.big{font-size:clamp(44px,6vw,72px);font-weight:800;font-stretch:118%;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stackbar{display:flex;height:20px;border-radius:5px;overflow:hidden;margin:14px 0 8px}.stackbar span{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.pic{margin:-4px 0 14px}.pic img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;background:var(--line)}
+.noimg{display:flex;align-items:center;justify-content:center;text-align:center;min-height:100px;border:2px dashed var(--line);border-radius:10px;padding:12px;color:var(--mut);font-size:14px}
+.filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:9px;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;background:var(--panel)}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
 th{font-size:13px;color:var(--mut);font-weight:600}
-.neg{color:var(--bad)}.pos{color:var(--ok)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.chip{min-height:38px;border-radius:99px;padding:0 14px;border-width:1.5px;font-weight:600}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
-.cat{border-top:6px solid var(--cc);padding-top:10px}
-.cat header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.idea{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:44px;font-weight:400}
-.idea .row>span{white-space:nowrap}.idea:hover{background:var(--soft)}.idea.sel{background:var(--soft);box-shadow:inset 4px 0 0 var(--cc)}
-.idea b{display:block;font-weight:700}.idea .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:13.5px;color:var(--mut)}
-.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:4px;white-space:nowrap}
-.t-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.t-ver{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.t-no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-.lic{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
-.lic div{border-left:4px solid var(--cc,var(--line));padding-left:14px}
-.savebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-a{color:var(--acc)}.scroll{overflow-x:auto}
-.pic{margin:-4px 0 14px}.pic img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;background:var(--line)}
-.noimg{display:flex;align-items:center;justify-content:center;text-align:center;min-height:110px;border:2px dashed var(--line);border-radius:10px;padding:12px;color:var(--mut);font-size:14px}
-.filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
-.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-.idea.hasimg{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px}.idea.hasimg>*:not(.th){grid-column:2}
-.th{grid-row:1/span 3;width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--line)}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-.tabrow{display:flex;gap:4px;overflow-x:auto;margin-left:-16px}
-.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mut);font-weight:700;text-decoration:none;border-bottom:4px solid transparent;font-size:17px}
-.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
-.tab[hidden]{display:none}
-.filters{display:flex;gap:12px;flex-wrap:wrap}.filters label{width:180px}
-.t-pq{background:color-mix(in srgb,var(--c0) 16%,transparent);color:var(--c0)}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
-.rule{border:1.5px solid var(--line);border-top:8px solid var(--cc);border-radius:12px;padding:18px 20px;background:var(--bg)}
-.rule h3{font-size:22px;font-stretch:112%;margin-bottom:8px}
+.neg{color:var(--bad)}.pos{color:var(--ok)}.scroll{overflow-x:auto}
+button.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--acc);text-align:left;font-weight:600;text-decoration:underline;white-space:normal}
+#allTab td:first-child{min-width:210px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.rule{background:var(--panel);border:1px solid var(--line);border-top:7px solid var(--cc);border-radius:14px;padding:18px 20px}
+.rule h3{font-size:21px;font-stretch:112%;margin-bottom:10px}
 .rule dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;font-size:15px}
 .rule dt{font-weight:700;color:var(--mut)}.rule dd{margin:0}
 .src{font-size:13.5px;margin-top:12px;color:var(--mut)}
-@media(max-width:480px){.rule dl{grid-template-columns:minmax(0,1fr)}.rule dd{margin-bottom:6px}}
-button.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--acc);text-align:left;font-weight:600;text-decoration:underline;white-space:normal}
-#allTab td:first-child{min-width:200px}
-.warn{border-left:4px solid var(--acc);padding:6px 12px;background:var(--soft);border-radius:0 8px 8px 0;margin-top:12px}
-@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:8px 4px}}
+.lic{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px 28px}
+.lic div{border-left:4px solid var(--cc,var(--line));padding-left:14px}
+
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .mbar{display:flex;position:sticky;top:0;z-index:6;background:var(--side);color:var(--sideInk);align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+  .mbar .brand b{font-size:16px}.mbar button{min-height:40px;background:#e8590c;border-color:#e8590c;color:#fff;font-size:14px}
+  .mbar button:disabled{display:none}
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--side);padding-bottom:env(safe-area-inset-bottom)}
+  .bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;color:#b9b6b0;text-decoration:none;font-size:12.5px;font-weight:700}
+  .bottom a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 #ff7a3d}
+  .bottom svg{width:22px;height:22px}
+  .main{padding:18px 14px 96px}
+  .calc{grid-template-columns:minmax(0,1fr)}
+  .mobileTools{display:flex!important}
+}
+.bottom{display:none}@media(max-width:900px){.bottom{display:grid}}
+.mobileTools{display:none;gap:8px;flex-wrap:wrap;margin-top:24px}
+@media(max-width:600px){.kpi:last-child:nth-child(odd){grid-column:1/-1}table{font-size:13px}th,td{padding:8px 4px}.rule dl{grid-template-columns:minmax(0,1fr)}.rule dd{margin-bottom:6px}.form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 </head>
 <body>
-<header class="band" style="padding-bottom:20px"><div class="wrap top">
-  <div><h1>Catálogo de impressões e preços</h1>
-  <p class="mut">Bambu Lab A1 Combo · mesa 256 × 256 × 256 mm · até 4 cores com AMS Lite</p></div>
-  <div class="savebar"><span id="saveMsg" class="small mut">Tudo salvo</span><button id="saveBtn" class="acc" disabled>Salvar alterações</button><button id="expBtn">Baixar backup</button><label class="filebtn">Importar backup<input type="file" accept=".json,application/json" id="impFile"></label></div>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="lines" width="8" height="5" patternUnits="userSpaceOnUse"><rect y="4" width="8" height="1" fill="#000" opacity=".16"/></pattern>
+    <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+  </defs>
+  <symbol id="ic-ideias" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="ic-precos" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-regras" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h7M9 15h7M9 7h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="logo" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#e8590c"/><path d="M9 26h18M11 22h14M13 18h10M15 14h6M17 10h2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</svg>
 
-<nav class="tabs" aria-label="Seções"><div class="wrap tabrow">
-  <a href="#ideias" data-tab="ideias">Ideias</a><a href="#precos" data-tab="precos">Tabela de preço</a><a href="#regras" data-tab="regras">Regras</a>
-</div></nav>
+<div class="mbar"><div class="brand"><svg width="30" height="30"><use href="#logo"/></svg><div><b>iMPRESSORA 3D</b></div></div><button id="saveBtnM" disabled>Salvar</button></div>
 
-<main>
-<section class="tab" id="tab-ideias">
-<div class="band"><div class="wrap">
-  <div class="top"><div><h2>Ideias de produtos</h2><p class="mut small" style="max-width:75ch">As marcadas <span class="tag t-pq">pesquisa</span> vêm do levantamento “Produtos 3D em alta lá fora com pouca oferta no Brasil” (07/12/2026), com a faixa de preço que o mercado paga e a concorrência que achei aqui. Gramas e horas são estimativas: troque pelos números do Bambu Studio quando testar. Clique numa ideia para ver custo e preço.</p></div>
-  <div class="filters"><label>Status<select id="fStatus"><option value="">Todos</option><option>Ideia</option><option>Testar</option><option>À venda</option><option>Descartado</option></select></label>
-  <label>Origem<select id="fOrig"><option value="">Todas</option><option value="pq">Só da pesquisa</option><option value="eu">Só as outras</option></select></label></div></div>
-  <div class="cats" id="cats" style="margin-top:18px"></div>
-</div></div>
-</section>
-
-<section class="tab" id="tab-precos">
-<div class="band" id="calculadora"><div class="wrap">
-  <h2>Quanto custa e por quanto vender</h2>
-  <p class="mut small">Escolha o produto aqui ou clicando numa ideia. Os números vêm do Bambu Studio (gramas e tempo do fatiamento). Para pôr imagem: na página do modelo, clique com o botão direito na foto, escolha “Copiar endereço da imagem” e cole no campo Imagem.</p>
-  <label style="max-width:520px;margin-top:12px">Produto<select id="pick"></select></label>
-  <div class="calc">
-    <div class="form" id="form"></div>
-    <div class="res">
-      <div class="pic" id="rPic"></div>
-      <div class="small mut" id="rName"></div>
-      <div class="big" id="rCost">R$ 0</div>
-      <div class="small mut">custo por unidade, antes das taxas</div>
-      <div class="stackbar" id="rBar"></div>
-      <div class="legend" id="rLeg"></div>
-      <p class="small" id="rMkt"></p>
-      <div class="scroll" style="margin-top:14px"><table id="rTab"></table></div>
-      <p class="small mut" style="margin-top:8px">Preço sugerido = custo + taxas do canal + imposto + a margem que você escolheu, arredondado para ,90. Frete pago pelo comprador não entra. Em “testar preço” você vê o lucro real num valor seu.</p>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg width="38" height="38"><use href="#logo"/></svg><div><b>iMPRESSORA 3D</b><span>Painel de gestão</span></div></div>
+    <nav class="nav" aria-label="Seções">
+      <a href="#ideias" data-tab="ideias"><svg><use href="#ic-ideias"/></svg>Catálogo de ideias<span class="cnt" id="navCnt">0</span></a>
+      <a href="#precos" data-tab="precos"><svg><use href="#ic-precos"/></svg>Tabela de preço</a>
+      <a href="#regras" data-tab="regras"><svg><use href="#ic-regras"/></svg>Regras dos canais</a>
+    </nav>
+    <div class="sidefoot">
+      <div id="saveMsg">Tudo salvo</div>
+      <button id="saveBtn" class="acc" disabled>Salvar alterações</button>
+      <button id="expBtn">Baixar backup</button>
+      <label class="filebtn">Importar backup<input type="file" accept=".json,application/json" id="impFile"></label>
     </div>
-  </div>
-</div></div>
-<div class="band" style="background:var(--soft)"><div class="wrap">
-  <h2>Todos os produtos lado a lado</h2>
-  <p class="mut small">Preço sugerido em cada canal com os seus custos e a sua margem. Clique no nome para abrir na calculadora.</p>
-  <div class="scroll" style="margin-top:12px"><table id="allTab"></table></div>
-</div></div>
-<div class="band"><div class="wrap">
-  <h2>Seus custos base</h2>
-  <p class="mut small">Valem para todos os produtos. Ajuste com o preço real do seu filamento e da sua conta de luz.</p>
-  <div class="grid3" id="base" style="margin-top:12px"></div>
-  <h2 style="margin-top:36px">Taxas usadas na conta</h2>
-  <p class="mut small">Pesquisadas em 07/12/2026 e explicadas na aba <a href="#regras">Regras</a>. Mudam com frequência e variam por categoria: confira no simulador de cada plataforma antes de anunciar.</p>
-  <div class="grid3" id="fees" style="margin-top:12px"></div>
-</div></div>
-</section>
+  </aside>
 
-<section class="tab" id="tab-regras">
-<div class="band"><div class="wrap">
-  <h2>Regras de cada canal</h2>
-  <p class="mut small" style="max-width:75ch">Taxas, frete, tamanho de embalagem e prazos, pesquisados em 07/12/2026. Onde a plataforma não publica o número, está escrito para conferir no painel do vendedor. O Elo7 fechou em 11/05/2026 e não aceita mais pedidos (<a href="https://www.nuvemshop.com.br/blog/como-vender-no-elo7/">fonte</a>).</p>
-  <div class="rules" style="margin-top:18px">
+  <main class="main">
+  <section class="tab" id="tab-ideias">
+    <div class="pagehead"><div><h1>Catálogo de ideias</h1><p class="mut">Cada card mostra o custo e o preço sugerido com os seus números. Os marcados com ranking vêm da pesquisa “Produtos 3D em alta lá fora com pouca oferta no Brasil” (07/12/2026), com a análise de concorrência.</p></div>
+    <button class="pri" data-add="0">+ Nova ideia</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="toolbar">
+      <label class="search">Buscar<input id="q" type="search" placeholder="nome, nota, concorrência…"></label>
+      <label>Status<select id="fStatus"><option value="">Todos</option><option>Ideia</option><option>Testar</option><option>À venda</option><option>Descartado</option></select></label>
+      <label>Origem<select id="fOrig"><option value="">Todas</option><option value="pq">Só da pesquisa</option><option value="eu">Só as minhas</option></select></label>
+      <label>Ordenar<select id="sort"><option value="rank">Prioridade da pesquisa</option><option value="lucro">Maior lucro no Pix</option><option value="custo">Menor custo</option><option value="nome">Nome</option></select></label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <div class="panel" style="margin-top:24px"><h2>O que evitar</h2><p class="mut small">Da mesma pesquisa: mercado lotado ou risco de denúncia.</p>
+      <div class="avoid">
+        <div><b>Personagens e marcas</b> (Stitch, Harry Potter, Pokémon, Labubu, times): lotam o Mercado Livre e dão denúncia e bloqueio da conta.</div>
+        <div><b>DUMMY 13 e bonecos articulados genéricos:</b> saturado, vendidos a R$ 13 a 18.</div>
+        <div><b>Kits de bichinhos flexi:</b> importados com 52 a 108 bichinhos por cerca de R$ 190 derrubam o preço do avulso.</div>
+        <div><b>Suporte de raquete de beach tennis:</b> já tem vendedor 3D vendendo kits de 20 e 50 unidades.</div>
+        <div><b>Miniaturas de Warhammer e afins:</b> a Games Workshop ganhou US$ 10,2 milhões na Justiça dos EUA contra vendedores de cópias.</div>
+        <div><b>Standard Digital File License no MakerWorld:</b> licença padrão de muitos modelos, proíbe venda sem permissão do autor.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab stack" id="tab-precos">
+    <div class="pagehead"><div><h1>Tabela de preço</h1><p class="mut">Custo por peça e preço sugerido em cada canal. Os números de cada produto vêm do Bambu Studio (gramas e tempo do fatiamento).</p></div></div>
+    <div class="panel" id="calculadora">
+      <label style="max-width:520px;margin-bottom:16px">Produto<select id="pick"></select></label>
+      <div class="calc">
+        <div class="form" id="form"></div>
+        <div class="res">
+          <div class="pic" id="rPic"></div>
+          <div class="small mut" id="rName"></div>
+          <div class="big" id="rCost">R$ 0</div>
+          <div class="small mut">custo por unidade, antes das taxas</div>
+          <div class="stackbar" id="rBar"></div>
+          <div class="legend" id="rLeg"></div>
+          <p class="small" id="rMkt"></p>
+          <div class="scroll" style="margin-top:14px"><table id="rTab"></table></div>
+          <p class="small mut" style="margin-top:8px">Preço sugerido = custo + taxas do canal + imposto + a sua margem, arredondado para ,90. Frete pago pelo comprador não entra. Em “testar preço” você vê o lucro real num valor seu.</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel"><h2>Todos os produtos lado a lado</h2><p class="mut small">Preço sugerido em cada canal. Clique no nome para abrir na calculadora.</p>
+      <div class="scroll" style="margin-top:12px"><table id="allTab"></table></div></div>
+    <div class="panel"><h2>Seus custos base</h2><p class="mut small">Valem para todos os produtos. Ajuste com o preço real do seu filamento e da sua conta de luz.</p>
+      <div class="grid3" id="base" style="margin-top:12px"></div></div>
+    <div class="panel"><h2>Taxas usadas na conta</h2><p class="mut small">Pesquisadas em 07/12/2026 e explicadas em <a href="#regras">Regras dos canais</a>. Mudam com frequência: confira no simulador de cada plataforma antes de anunciar.</p>
+      <div class="grid3" id="fees" style="margin-top:12px"></div></div>
+  </section>
+
+  <section class="tab stack" id="tab-regras">
+    <div class="pagehead"><div><h1>Regras dos canais</h1><p class="mut">Taxas, frete, tamanho de embalagem e prazos, pesquisados em 07/12/2026. Onde a plataforma não publica o número, está escrito para conferir no painel do vendedor. O Elo7 fechou em 11/05/2026 (<a href="https://www.nuvemshop.com.br/blog/como-vender-no-elo7/">fonte</a>).</p></div></div>
+    <div class="rules" style="margin-top:18px">
 
   <article class="rule" style="--cc:#d4b300"><h3>Mercado Livre</h3>
     <dl>
@@ -212,10 +299,7 @@ button.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--acc);t
       <dt>Custo</dt><dd>Coloque caixa, bolha, fita e etiqueta no campo “Embalagem” de cada produto.</dd>
     </dl></article>
   </div>
-</div></div>
-
-<div class="band" style="background:var(--soft)" id="licencas"><div class="wrap">
-  <h2>Posso vender isso? Licenças dos modelos</h2>
+    <div class="panel" id="licencas"><h2>Posso vender isso? Licenças dos modelos</h2>
   <p class="mut small" style="max-width:70ch">Baixar de graça não dá direito de vender a impressão. Antes de anunciar, olhe a licença na página do modelo, tire um print dela e anote no campo “licença” de cada produto.</p>
   <div class="lic" style="margin-top:16px">
     <div style="--cc:var(--bad)"><h3>Não pode vender</h3><p>CC BY-NC, CC BY-NC-SA, “Standard Digital File License” e qualquer modelo marcado como uso pessoal. Boa parte do MakerWorld está nesse grupo.</p></div>
@@ -224,25 +308,33 @@ button.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--acc);t
     <div style="--cc:var(--c2)"><h3>Gerados por IA</h3><p>Meshy no plano grátis: licença CC BY 4.0, pode vender dando crédito à Meshy. Nos planos pagos o modelo é seu. <a href="https://help.meshy.ai/en/articles/9992001-can-i-use-my-generated-assets-for-commercial-projects">fonte</a> Rodin e outros: confira os termos do seu plano.</p></div>
     <div style="--cc:var(--c3)"><h3>Personagens e marcas</h3><p>Pokémon, Marvel, Stitch, Labubu, anime, times de futebol e miniaturas de Warhammer são protegidos. Mesmo com modelo liberado ou feito por IA, vender é infração, e os marketplaces derrubam o anúncio. Em action figures, foque em personagens próprios ou bonecos personalizados de clientes.</p></div>
   </div>
-</div></div>
-</section>
-</main>
+</div>
+  </section>
 
+  <div class="mobileTools"><button id="expBtnM">Baixar backup</button><label class="filebtn">Importar backup<input type="file" accept=".json,application/json" id="impFileM"></label></div>
+  </main>
+</div>
 
-<script type="application/json" id="state">{"v":2,"base":{"filKg":110,"kwh":0.9,"watts":95,"maq":4500,"vida":5000,"manut":0.3,"falha":10,"maoHora":25,"imposto":0,"margem":35},"fees":{"mlc":13,"mlp":18,"ml1":6.25,"ml2":6.65,"ml3":7.75,"mlFrete":22,"s1p":20,"s1f":4.5,"s2p":14,"s2f":16,"s3p":14,"s3f":20,"s4p":14,"s4f":26,"amzp":14,"amzf":2,"card":4.99,"tk1p":10,"tk1f":4,"tk2p":6,"tk2f":6,"tkFrete":6,"tkAfil":0},"ideas":[{"id":"u2","cat":0,"nome":"Organizador de gaveta sob medida (Gridfinity)","g":180,"purga":0,"h":7,"acab":10,"emb":4,"extra":0,"lic":"Livre p/ venda","st":"Testar","nota":"Venda como “organizador de gaveta sob medida”: o cliente manda largura e profundidade da gaveta. Gridfinity original é MIT (mantenha o aviso de autoria). Cuidado com remixes do MakerWorld com Standard Digital File License.","link":"https://www.printables.com/model/1013757-gridfinity-baseplate-zack-freedman-original-design","busca":"gridfinity","img":"","faixa":"R$ 59 a 149","conc":"Quase nenhuma","pq":true},
-{"id":"d2","cat":1,"nome":"Luminária litofane com foto do cliente","g":70,"purga":0,"h":5,"acab":15,"emb":5,"extra":15,"lic":"Modelo próprio","st":"Ideia","nota":"Gerada da foto do cliente com gerador de litofania: sem problema de licença. Dá para fazer colorida (CMYK) no AMS. Extra = kit LED + cabo USB. Pico no Natal, Dia das Mães e Namorados.","link":"https://makerworld.com/en/models/1905282-lithophane-light-box_2-0","busca":"lithophane box","img":"","faixa":"R$ 79 a 149","conc":"Média","pq":true},
-{"id":"r1","cat":1,"nome":"Luminária de design (ondulada, plissada, cogumelo)","g":180,"purga":0,"h":8,"acab":15,"emb":8,"extra":25,"lic":"Verificar","st":"Ideia","faixa":"R$ 89 a 189","conc":"Baixa nesse estilo","link":"https://thangs.com/designer/Slimprint/3d-model/WAVY%20Lantern%20Lamp%20-%20E26%2FE27%20socket%20compatible-1569514/memberships","busca":"wavy lamp","nota":"Use LED USB ou bateria, não fiação 127/220 V. Cúpula até 25 cm cabe na mesa. Licença comercial via assinatura do designer. Extra = LED.","img":"","pq":true},
-{"id":"r3","cat":3,"nome":"Tourbillon / brinquedo cinético de mesa","g":150,"purga":40,"h":10,"acab":30,"emb":8,"extra":0,"lic":"Só uso pessoal","st":"Ideia","faixa":"R$ 119 a 229","conc":"Nenhuma encontrada","link":"https://makerworld.com/models/129257","busca":"tourbillon","nota":"O Triple Axis Tourbillon do MakerWorld tem Standard Digital File License: peça autorização ao designer ou ache versão com licença comercial.","img":"","pq":true},
-{"id":"r4","cat":2,"nome":"Caixa íris (porta-joias, embalagem de presente)","g":70,"purga":20,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 49 a 89","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/1725832-parametric-iris-box","busca":"iris box","nota":"Viralizou no TikTok. Dá para vender em lote para lojas de semijoias.","img":"","pq":true},
-{"id":"r6","cat":3,"nome":"Ovo de dragão com dragão cristal articulado","g":200,"purga":30,"h":12,"acab":20,"emb":8,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 99 a 159","conc":"Média, quase toda importada","link":"https://thangs.com/designer/Cinderwing3D/3d-model/Crystalwing%20Dragon-1060834/memberships","busca":"dragon egg","nota":"Cinderwing3D vende assinatura com uso comercial no Thangs.","img":"","pq":true},
-{"id":"r7","cat":2,"nome":"Insert para jogo de tabuleiro","g":250,"purga":0,"h":12,"acab":15,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 79 a 149","conc":"Baixa","link":"","busca":"board game insert","nota":"Escreva “compatível com”, sem logo nem arte do jogo. Confira se a caixa nacional tem as mesmas medidas.","img":"","pq":true},
-{"id":"r8","cat":3,"nome":"Chaveiro clicker de teclado","g":15,"purga":10,"h":0.8,"acab":10,"emb":1.5,"extra":6,"lic":"Verificar","st":"Ideia","faixa":"R$ 25 a 45","conc":"Baixa no nacional","link":"","busca":"keyboard clicker keychain","nota":"Extra = switch mecânico comprado em lote. Bom para TikTok Shop e brinde em lote.","img":"","pq":true},
-{"id":"r9","cat":0,"nome":"Kit sob a mesa: gancho de headset + canaleta + suporte de controle","g":120,"purga":0,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 59","conc":"Baixa","link":"","busca":"under desk headphone hook","nota":"Vender em kit para subir o ticket.","img":"","pq":true},
-{"id":"r10","cat":1,"nome":"Máquina de bolinha infinita (marble run)","g":300,"purga":0,"h":16,"acab":30,"emb":10,"extra":20,"lic":"Verificar","st":"Ideia","faixa":"R$ 129 a 249","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/944483-infinite-marble-loop","busca":"marble run","nota":"Extra = bolinhas de aço e, em alguns modelos, motor.","img":"","pq":true},
-{"id":"r11","cat":0,"nome":"Expositor de parede para coleção (carrinhos, tênis, miniaturas)","g":150,"purga":0,"h":6,"acab":10,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 119","conc":"A validar","link":"","busca":"hot wheels display wall","nota":"Suporte de raquete de beach tennis já está lotado: procure nichos vazios.","img":"","pq":true},
-{"id":"r12","cat":1,"nome":"Vaso autoirrigável / estação de propagação","g":120,"purga":0,"h":5,"acab":5,"emb":5,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 89","conc":"Muito baixa","link":"","busca":"self watering pot","nota":"Prioridade média: vende mais no Etsy que no eBay.","img":"","pq":true},
-{"id":"r13","cat":0,"nome":"Painel Multiboard com acessórios","g":400,"purga":0,"h":18,"acab":20,"emb":12,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 149 a 399","conc":"Nenhuma encontrada","link":"","busca":"multiboard","nota":"Vender exige o plano comercial Multipartner (teto de US$ 50 mil por ano). Peça grande, frete caro: prioridade baixa.","img":"","pq":true},
-{"id":"r14","cat":3,"nome":"Espada/katana retrátil print-in-place","g":60,"purga":20,"h":3,"acab":5,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 49","conc":"Baixa, mas preço baixo","link":"","busca":"retractable sword print in place","nota":"Só vale com diferencial: multicor ou tamanho grande.","img":"","pq":true},
+<nav class="bottom" aria-label="Seções">
+  <a href="#ideias" data-tab="ideias"><svg><use href="#ic-ideias"/></svg>Ideias</a>
+  <a href="#precos" data-tab="precos"><svg><use href="#ic-precos"/></svg>Preços</a>
+  <a href="#regras" data-tab="regras"><svg><use href="#ic-regras"/></svg>Regras</a>
+</nav>
+
+<script type="application/json" id="state">{"v":3,"base":{"filKg":110,"kwh":0.9,"watts":95,"maq":4500,"vida":5000,"manut":0.3,"falha":10,"maoHora":25,"imposto":0,"margem":35},"fees":{"mlc":13,"mlp":18,"ml1":6.25,"ml2":6.65,"ml3":7.75,"mlFrete":22,"s1p":20,"s1f":4.5,"s2p":14,"s2f":16,"s3p":14,"s3f":20,"s4p":14,"s4f":26,"amzp":14,"amzf":2,"card":4.99,"tk1p":10,"tk1f":4,"tk2p":6,"tk2f":6,"tkFrete":6,"tkAfil":0},"ideas":[{"id":"r1","cat":1,"nome":"Luminária de design (ondulada, plissada, cogumelo)","g":180,"purga":0,"h":8,"acab":15,"emb":8,"extra":25,"lic":"Verificar","st":"Ideia","faixa":"R$ 89 a 189","conc":"Baixa nesse estilo","link":"https://thangs.com/designer/Slimprint/3d-model/WAVY%20Lantern%20Lamp%20-%20E26%2FE27%20socket%20compatible-1569514/memberships","busca":"wavy lamp","nota":"Use LED USB ou bateria, não fiação 127/220 V. Cúpula até 25 cm cabe na mesa. Licença comercial via assinatura do designer. Extra = LED.","img":"","pq":true,"rank":1,"porque":"Decoração com cara de loja de design, foto boa para Instagram e TikTok, ticket alto.","evid":"Luminárias e letreiros: 1.372 vendas em 30 dias no eBay EUA, mediana US$ 39,99. No Etsy há lojas só de luminárias impressas.","concTxt":"No Magalu, “luminária impressa 3d” tem 25 páginas, mas só lua, santas e personagens. Nenhuma ondulada, plissada ou cogumelo.","concLink":"https://www.magazineluiza.com.br/busca/luminaria+impressa+3d/","concNivel":1},
+{"id":"u2","cat":0,"nome":"Organizador de gaveta sob medida (Gridfinity)","g":180,"purga":0,"h":7,"acab":10,"emb":4,"extra":0,"lic":"Livre p/ venda","st":"Testar","nota":"Venda como “organizador de gaveta sob medida”: o cliente manda largura e profundidade da gaveta. Gridfinity original é MIT (mantenha o aviso de autoria). Cuidado com remixes do MakerWorld com Standard Digital File License.","link":"https://www.printables.com/model/1013757-gridfinity-baseplate-zack-freedman-original-design","busca":"gridfinity","img":"","faixa":"R$ 59 a 149","conc":"Quase nenhuma","pq":true,"rank":2,"porque":"Sistema modular de organização que virou padrão lá fora; o cliente volta para comprar mais módulos.","evid":"Organizadores: 1.166 vendas em 30 dias no eBay EUA, mediana US$ 16,99. Aparece em todas as listas de 2026.","concTxt":"Nenhum kit à venda no Magalu nem na web, só tutoriais ensinando a imprimir.","concLink":"","concNivel":0},
+{"id":"r3","cat":3,"nome":"Tourbillon / brinquedo cinético de mesa","g":150,"purga":40,"h":10,"acab":30,"emb":8,"extra":0,"lic":"Só uso pessoal","st":"Ideia","faixa":"R$ 119 a 229","conc":"Nenhuma encontrada","link":"https://makerworld.com/models/129257","busca":"tourbillon","nota":"O Triple Axis Tourbillon do MakerWorld tem Standard Digital File License: peça autorização ao designer ou ache versão com licença comercial.","img":"","pq":true,"rank":3,"porque":"Mecanismo de relógio gigante girando em três eixos: vídeo hipnotizante, presente para adultos, ótimo em multicor.","evid":"Várias páginas de “tourbillon 3d printed” no Etsy; listado entre os melhores prints de 2026.","concTxt":"Zero tourbillons impressos no Magalu.","concLink":"https://www.magazineluiza.com.br/busca/tourbillon/","concNivel":0},
+{"id":"r4","cat":2,"nome":"Caixa íris (porta-joias, embalagem de presente)","g":70,"purga":20,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 49 a 89","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/1725832-parametric-iris-box","busca":"iris box","nota":"Viralizou no TikTok. Dá para vender em lote para lojas de semijoias.","img":"","pq":true,"rank":4,"porque":"Tampa abre girando como diafragma de câmera. Viralizou no TikTok e serve de embalagem premium para joia ou presente.","evid":"Está na lista de prints virais do TikTok.","concTxt":"A busca “caixa iris” no Magalu não trouxe nenhuma impressa.","concLink":"https://www.magazineluiza.com.br/busca/caixa+iris/","concNivel":0},
+{"id":"d2","cat":1,"nome":"Luminária litofane com foto do cliente","g":70,"purga":0,"h":5,"acab":15,"emb":5,"extra":15,"lic":"Modelo próprio","st":"Ideia","nota":"Gerada da foto do cliente com gerador de litofania: sem problema de licença. Dá para fazer colorida (CMYK) no AMS. Extra = kit LED + cabo USB. Pico no Natal, Dia das Mães e Namorados.","link":"https://makerworld.com/en/models/1905282-lithophane-light-box_2-0","busca":"lithophane box","img":"","faixa":"R$ 79 a 149","conc":"Média","pq":true,"rank":5,"porque":"Presente personalizado com a foto do cliente; pico no Natal, Dia das Mães e Dia dos Namorados.","evid":"Nas listas de mais vendidos do Etsy, de US$ 25 a 100.","concTxt":"Algumas lojas no Mercado Livre; no Magalu só kits de LED, nenhuma luminária pronta. A personalização protege do preço baixo.","concLink":"https://www.magazineluiza.com.br/busca/litofania/","concNivel":2},
+{"id":"r6","cat":3,"nome":"Ovo de dragão com dragão cristal articulado","g":200,"purga":30,"h":12,"acab":20,"emb":8,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 99 a 159","conc":"Média, quase toda importada","link":"https://thangs.com/designer/Cinderwing3D/3d-model/Crystalwing%20Dragon-1060834/memberships","busca":"dragon egg","nota":"Cinderwing3D vende assinatura com uso comercial no Thangs.","img":"","pq":true,"rank":6,"porque":"O dragão articulado é o modelo mais baixado do MakerWorld e do Printables; o ovo vira presente com surpresa.","evid":"O dragão pequeno avulso caiu de cerca de £ 14 para £ 4,50 em três anos. Vá no ovo + dragão grande.","concTxt":"5 a 6 ovos no Magalu, quase todos importados, de R$ 152 a 191. Envio nacional rápido compete bem.","concLink":"https://www.magazineluiza.com.br/busca/dragao+articulado/","concNivel":2},
+{"id":"r7","cat":2,"nome":"Insert para jogo de tabuleiro","g":250,"purga":0,"h":12,"acab":15,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 79 a 149","conc":"Baixa","link":"","busca":"board game insert","nota":"Escreva “compatível com”, sem logo nem arte do jogo. Confira se a caixa nacional tem as mesmas medidas.","img":"","pq":true,"rank":7,"porque":"Quem pagou R$ 300 num jogo aceita pagar cerca de R$ 95 para organizar a caixa.","evid":"No Etsy sai de US$ 25 a 90.","concTxt":"Nenhum insert no Magalu; poucos no Mercado Livre.","concLink":"https://www.magazineluiza.com.br/busca/insert+board+game/","concNivel":1},
+{"id":"r8","cat":3,"nome":"Chaveiro clicker de teclado","g":15,"purga":10,"h":0.8,"acab":10,"emb":1.5,"extra":6,"lic":"Verificar","st":"Ideia","faixa":"R$ 25 a 45","conc":"Baixa no nacional","link":"","busca":"keyboard clicker keychain","nota":"Extra = switch mecânico comprado em lote. Bom para TikTok Shop e brinde em lote.","img":"","pq":true,"rank":8,"porque":"Fidget barato de impulso, ótimo para TikTok Shop e brinde em lote.","evid":"Fidgets e articulados: 1.402 vendas em 30 dias no eBay EUA, mediana US$ 11,99.","concTxt":"No Magalu os clickers são importados e caros, de R$ 130 a 200.","concLink":"https://www.magazineluiza.com.br/busca/fidget+clicker/","concNivel":1},
+{"id":"r9","cat":0,"nome":"Kit sob a mesa: gancho de headset + canaleta + suporte de controle","g":120,"purga":0,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 59","conc":"Baixa","link":"","busca":"under desk headphone hook","nota":"Vender em kit para subir o ticket.","img":"","pq":true,"rank":9,"porque":"Setup gamer e home office; peça rápida (30 a 60 min) e barata de imprimir.","evid":"","concTxt":"Só 2 anúncios para “suporte headset embaixo mesa” no Magalu.","concLink":"https://www.magazineluiza.com.br/busca/suporte+headset+embaixo+mesa/","concNivel":1},
+{"id":"r10","cat":1,"nome":"Máquina de bolinha infinita (marble run)","g":300,"purga":0,"h":16,"acab":30,"emb":10,"extra":20,"lic":"Verificar","st":"Ideia","faixa":"R$ 129 a 249","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/944483-infinite-marble-loop","busca":"marble run","nota":"Extra = bolinhas de aço e, em alguns modelos, motor.","img":"","pq":true,"rank":10,"porque":"Brinquedo cinético que roda sozinho; o vídeo prende a atenção.","evid":"","concTxt":"Nada no Magalu.","concLink":"https://www.magazineluiza.com.br/busca/maquina+de+bolinhas+impressa+3d/","concNivel":0},
+{"id":"r11","cat":0,"nome":"Expositor de parede para coleção (carrinhos, tênis, miniaturas)","g":150,"purga":0,"h":6,"acab":10,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 119","conc":"A validar","link":"","busca":"hot wheels display wall","nota":"Suporte de raquete de beach tennis já está lotado: procure nichos vazios.","img":"","pq":true,"rank":11,"porque":"A maior categoria por volume no eBay EUA.","evid":"Expositores e suportes de parede: 2.648 vendas em 30 dias, mediana US$ 14,99.","concTxt":"Suporte de raquete de beach tennis já está lotado (20 anúncios a R$ 25 a 40). Procure nichos vazios: carrinhos, tênis, miniaturas.","concLink":"","concNivel":null},
+{"id":"r12","cat":1,"nome":"Vaso autoirrigável / estação de propagação","g":120,"purga":0,"h":5,"acab":5,"emb":5,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 89","conc":"Muito baixa","link":"","busca":"self watering pot","nota":"Prioridade média: vende mais no Etsy que no eBay.","img":"","pq":true,"rank":12,"porque":"Plantas em casa; vende mais no Etsy do que no eBay.","evid":"","concTxt":"Só 3 resultados no Magalu.","concLink":"https://www.magazineluiza.com.br/busca/vaso+autoirrigavel+3d/","concNivel":1},
+{"id":"r13","cat":0,"nome":"Painel Multiboard com acessórios","g":400,"purga":0,"h":18,"acab":20,"emb":12,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 149 a 399","conc":"Nenhuma encontrada","link":"","busca":"multiboard","nota":"Vender exige o plano comercial Multipartner (teto de US$ 50 mil por ano). Peça grande, frete caro: prioridade baixa.","img":"","pq":true,"rank":13,"porque":"Pegboard modular bonito; o IKEA Skadis não existe no Brasil.","evid":"","concTxt":"Nenhum sistema modular desse tipo no Magalu.","concLink":"","concNivel":0},
+{"id":"r14","cat":3,"nome":"Espada/katana retrátil print-in-place","g":60,"purga":20,"h":3,"acab":5,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 49","conc":"Baixa, mas preço baixo","link":"","busca":"retractable sword print in place","nota":"Só vale com diferencial: multicor ou tamanho grande.","img":"","pq":true,"rank":14,"porque":"Brinquedo print-in-place barato e viral.","evid":"","concTxt":"Poucos vendedores, mas já a R$ 28.","concLink":"https://www.magazineluiza.com.br/busca/espada+retratil+3d/","concNivel":1},
 {"id":"u1","cat":0,"nome":"Suporte de headset de mesa","g":120,"purga":0,"h":4,"acab":10,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2728923-headset-stand","busca":"headset stand","img":"","faixa":"","conc":"","pq":false},
 {"id":"u3","cat":0,"nome":"Suporte de controle PS5/Xbox (par)","g":90,"purga":0,"h":3,"acab":5,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2309147-ps5-controller-stand","busca":"controller stand","img":"","faixa":"","conc":"","pq":false},
 {"id":"u4","cat":0,"nome":"Clipes organizadores de cabo (kit 10)","g":25,"purga":0,"h":1,"acab":5,"emb":1.5,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Barato demais para marketplace sozinho: vender em kit.","link":"","busca":"cable clip","img":"","faixa":"","conc":"","pq":false},
@@ -264,20 +356,24 @@ const TEMPLATE='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^
 const CATS=[["Utilidades","--c0"],["Decoração","--c1"],["Embalagens","--c2"],["Action figures","--c3"]];
 const LIC=["Verificar","Livre p/ venda","Modelo próprio","IA (Meshy/Rodin)","Licença comprada","Só uso pessoal"];
 const STS=["Ideia","Testar","À venda","Descartado"];
-const $=s=>document.querySelector(s);
+const RESEARCH=['rank','porque','evid','concTxt','concLink','concNivel','faixa','conc','pq'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>isFinite(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'–';
-let S=JSON.parse($('#state').textContent);
-const DEF=Object.fromEntries(S.ideas.map(i=>[i.id,i]));
-try{const d=localStorage.getItem('cat3d-draft');if(d){const o=JSON.parse(d);if(o&&o.ideas)S=o}}catch(e){}
+const brl0=n=>isFinite(n)?'R$ '+Math.round(n).toLocaleString('pt-BR'):'–';
 const DEFS=JSON.parse($('#state').textContent);
-S.fees=Object.assign({},DEFS.fees,S.fees);
-if((S.v||1)<2){const have=new Set(S.ideas.map(i=>i.id));for(const d of DEFS.ideas)if(d.pq&&!have.has(d.id))S.ideas.push(d);
-  for(const i of S.ideas)if(DEF[i.id]&&DEF[i.id].pq&&!i.pq)Object.assign(i,{pq:true,faixa:DEF[i.id].faixa,conc:DEF[i.id].conc});S.v=2}
-for(const i of S.ideas){for(const k of ['link','busca','img','faixa','conc'])if(i[k]==null)i[k]=DEF[i.id]?.[k]||''}
+const DEF=Object.fromEntries(DEFS.ideas.map(i=>[i.id,i]));
+let S=DEFS;
+try{const d=localStorage.getItem('cat3d-draft');if(d){const o=JSON.parse(d);if(o&&o.ideas)S=o}}catch(e){}
+S.fees=Object.assign({},DEFS.fees,S.fees);S.base=Object.assign({},DEFS.base,S.base);
+{const have=new Set(S.ideas.map(i=>i.id));if((S.v||1)<3)for(const d of DEFS.ideas)if(d.pq&&!have.has(d.id))S.ideas.push(structuredClone(d));S.v=3}
+for(const i of S.ideas){const d=DEF[i.id];if(d&&d.pq)for(const k of RESEARCH)i[k]=d[k];
+  for(const k of ['link','busca','img','faixa','conc','nota'])if(i[k]==null)i[k]=d?.[k]||''}
 const safeUrl=u=>/^(https:\/\/|data:image\/)/i.test(String(u||'').trim())?String(u).trim():'';
-const searchLinks=it=>{const q=encodeURIComponent(it.busca||it.nome);return `<a href="https://makerworld.com/en/search/models?keyword=${q}" target="_blank" rel="noopener">Buscar no MakerWorld</a> · <a href="https://www.printables.com/search/models?q=${q}" target="_blank" rel="noopener">Buscar no Printables</a>`};
-let sel=S.ideas[0]?.id, dirty=false, art=null, testPrice=null;
+const q=it=>encodeURIComponent(it.busca||it.nome);
+const imgSearch=it=>`https://www.google.com/search?tbm=isch&q=${encodeURIComponent((it.busca||it.nome)+' 3d print')}`;
+const searchLinks=it=>`<a href="https://makerworld.com/en/search/models?keyword=${q(it)}" target="_blank" rel="noopener">MakerWorld</a><a href="https://www.printables.com/search/models?q=${q(it)}" target="_blank" rel="noopener">Printables</a><a href="${imgSearch(it)}" target="_blank" rel="noopener">Fotos no Google</a>`;
+let sel=S.ideas[0]?.id, dirty=false, art=null, testPrice=null, fCat=-1;
 
 function cost(it){const b=S.base,g=(+it.g||0)+(+it.purga||0),h=+it.h||0;
   const fil=g*b.filKg/1000, ene=h*b.watts/1000*b.kwh, maq=h*(b.maq/b.vida+ +b.manut);
@@ -297,11 +393,50 @@ function suggest(tiers,c){const b=S.base,cands=[];
     let p=Math.max((c+ +fx)/d,lo);if(p<hi)cands.push(p)}
   if(!cands.length)return NaN;let p=Math.min(...cands);p=Math.ceil(p+0.1)-0.1;return p}
 function profit(tiers,c,p){const fee=feeAt(tiers,p),tax=p*S.base.imposto/100;return{fee,lucro:p-fee-tax-c}}
+function licTag(l){const k=l==='Só uso pessoal'?'t-no':l==='Verificar'?'t-ver':'t-ok';return `<span class="tag ${k}">${esc(l)}</span>`}
+
+/* desenho da peça em camadas, por categoria */
+const ART=[
+ '<rect x="70" y="120" width="160" height="70" rx="8" fill="url(#layers)"/><rect x="70" y="120" width="160" height="70" rx="8" fill="url(#shine)"/><path d="M95 120v70M135 120v70M175 120v70M215 120v70" stroke="#000" stroke-opacity=".12" stroke-width="3"/><rect x="88" y="98" width="40" height="26" rx="4" fill="url(#layers)"/><rect x="146" y="88" width="56" height="36" rx="4" fill="url(#layers)"/>',
+ '<path d="M150 60c-34 0-56 30-56 64h112c0-34-22-64-56-64z" fill="url(#layers)"/><path d="M150 60c-34 0-56 30-56 64h112c0-34-22-64-56-64z" fill="url(#shine)"/><rect x="142" y="124" width="16" height="54" fill="url(#layers)"/><rect x="112" y="176" width="76" height="16" rx="6" fill="url(#layers)"/><ellipse cx="150" cy="132" rx="70" ry="10" fill="#fff" opacity=".35"/>',
+ '<path d="M80 110l70-28 70 28v76l-70 24-70-24z" fill="url(#layers)"/><path d="M150 138v72M80 110l70 28 70-28" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none"/><path d="M80 110l70 28v72l-70-24z" fill="#000" opacity=".08"/><path d="M150 82v28" stroke="#fff" stroke-opacity=".5" stroke-width="6"/>',
+ '<circle cx="150" cy="86" r="24" fill="url(#layers)"/><path d="M118 118h64l8 52h-20l-6 34h-28l-6-34h-20z" fill="url(#layers)"/><path d="M118 118h64l8 52h-20l-6 34h-28l-6-34h-20z" fill="url(#shine)"/><path d="M118 124l-24 36M182 124l24 36" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>'];
+const ART2=ART.map(a=>a.replace(/<(rect|path|circle)([^>]*?)fill="url\(#layers\)"([^>]*)\/>/g,(m,t,x,y)=>`<${t}${x}fill="currentColor"${y}/><${t}${x}fill="url(#lines)"${y}/>`));
+function media(it){const im=safeUrl(it.img),cc=CATS[it.cat][1];
+  return `<div class="media" style="--cc:var(${cc})">${im?`<img src="${esc(im)}" alt="${esc(it.nome)}" loading="lazy" onerror="this.remove()">`:''}
+  ${`<svg viewBox="0 0 300 225" style="color:var(${cc})" aria-hidden="true"><ellipse cx="150" cy="206" rx="100" ry="9" fill="#000" opacity=".08"/>${ART2[it.cat]||ART2[0]}</svg>`}
+  <div class="badges">${it.rank?`<span class="rank">#${it.rank} na pesquisa</span>`:'<span></span>'}<span class="catb" style="--cc:var(${cc})">${CATS[it.cat][0]}</span></div>
+  <a class="viewimg" href="${esc(safeUrl(it.link)||imgSearch(it))}" target="_blank" rel="noopener">${safeUrl(it.link)?'Ver modelo ↗':'Ver imagens ↗'}</a></div>`}
+const LV=[['Nenhuma','var(--ok)'],['Baixa','var(--ok)'],['Média','var(--warn)'],['Alta','var(--bad)']];
+function meter(n){if(n==null||n==='')return '<span class="meter"><span class="mut">Concorrência a validar</span></span>';const l=LV[n];
+  return `<span class="meter" style="--lv:${l[1]}"><span class="bars">${[0,1,2].map(k=>`<i class="${k<Math.max(1,n)?'on':''}"></i>`).join('')}</span><b>${n===0?'Sem concorrência achada':'Concorrência '+l[0].toLowerCase()}</b></span>`}
+function card(it){const c=cost(it).total,ch=channels(),pix=suggest(ch[0][1],c);
+  const mk=it.pq?`<div class="mkt"><div class="price"><span>Mercado paga</span><b>${esc(it.faixa)}</b></div>${meter(it.concNivel)}
+    <dl>${it.porque?`<dt>Por que vende</dt><dd>${esc(it.porque)}</dd>`:''}${it.evid?`<dt>Lá fora</dt><dd>${esc(it.evid)}</dd>`:''}<dt>No Brasil</dt><dd>${esc(it.concTxt||it.conc)}${safeUrl(it.concLink)?` <a href="${esc(it.concLink)}" target="_blank" rel="noopener">ver busca</a>`:''}</dd></dl></div>`
+    :(it.faixa||it.conc?`<div class="mkt">${it.faixa?`<div class="price"><span>Mercado paga</span><b>${esc(it.faixa)}</b></div>`:''}${it.conc?`<div>Concorrência: ${esc(it.conc)}</div>`:''}</div>`:'');
+  return `<article class="card">${media(it)}<div class="cbody"><h3>${esc(it.nome)}</h3>
+  <div class="meta">${licTag(it.lic)}<span class="tag t-st">${(+it.g||0)+(+it.purga||0)} g · ${it.h} h</span></div>
+  ${mk}${it.nota?`<p class="small mut">${esc(it.nota)}</p>`:''}
+  <div class="links">${searchLinks(it)}</div>
+  <div class="nums"><div>Custo<b>${brl0(c)}</b></div><div>Pix<b>${brl0(pix)}</b></div><div>Shopee<b>${brl0(suggest(ch[2][1],c))}</b></div><div>TikTok<b>${brl0(suggest(ch[6][1],c))}</b></div></div>
+  <div class="cfoot"><select data-st="${esc(it.id)}" aria-label="Status de ${esc(it.nome)}">${STS.map(s=>`<option${s==it.st?' selected':''}>${s}</option>`).join('')}</select><button data-id="${esc(it.id)}">Editar e precificar</button></div>
+  </div></article>`}
+function renderKpis(){const n=S.ideas.length,cnt=s=>S.ideas.filter(i=>i.st===s).length,ch=channels();
+  const vals=S.ideas.filter(i=>i.st!=='Descartado').map(i=>{const c=cost(i).total,p=suggest(ch[0][1],c);return profit(ch[0][1],c,p).lucro});
+  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>ideias no catálogo</span></div><div class="kpi"><b>${S.ideas.filter(i=>i.pq).length}</b><span>vindas da pesquisa de mercado</span></div><div class="kpi"><b>${cnt('Testar')}</b><span>em teste</span></div><div class="kpi"><b>${cnt('À venda')}</b><span>à venda</span></div><div class="kpi"><b>${brl0(vals.reduce((a,b)=>a+b,0)/(vals.length||1))}</b><span>lucro médio por peça no Pix</span></div>`;
+  $('#navCnt').textContent=n}
+function renderChips(){$('#chips').innerHTML=[[-1,'Todas','--mut']].concat(CATS.map((c,i)=>[i,c[0],c[1]])).map(([i,n,cc])=>`<button class="chip" data-cat="${i}" aria-pressed="${fCat===i}" style="--cc:var(${cc})"><i></i>${n} <span class="mut">${i<0?S.ideas.length:S.ideas.filter(x=>x.cat==i).length}</span></button>`).join('')}
+function renderGrid(){const fs=$('#fStatus').value,fo=$('#fOrig').value,qq=$('#q').value.trim().toLowerCase(),so=$('#sort').value,ch=channels();
+  let L=S.ideas.filter(i=>(fCat<0||i.cat==fCat)&&(!fs||i.st===fs)&&(!fo||(fo==='pq')===!!i.pq)&&(!qq||[i.nome,i.nota,i.conc,i.concTxt,i.porque].join(' ').toLowerCase().includes(qq)));
+  const lp=i=>{const c=cost(i).total;return profit(ch[0][1],c,suggest(ch[0][1],c)).lucro};
+  L.sort(so==='nome'?(a,b)=>a.nome.localeCompare(b.nome):so==='custo'?(a,b)=>cost(a).total-cost(b).total:so==='lucro'?(a,b)=>lp(b)-lp(a):(a,b)=>(a.rank||99)-(b.rank||99));
+  $('#grid').innerHTML=L.length?L.map(card).join(''):'<div class="empty panel">Nenhuma ideia com esses filtros.</div>'}
+function renderIdeas(){renderKpis();renderChips();renderGrid()}
 
 function renderForm(){const it=S.ideas.find(i=>i.id===sel);const F=$('#form');
   if(!it){F.innerHTML='<p class="full mut">Nenhum produto. Crie um no catálogo.</p>';return}
-  const num=(k,l,st)=>`<label>${l}<input type="number" inputmode="decimal" min="0" step="${st||'any'}" data-k="${k}" value="${esc(it[k])}"></label>`;
-  F.innerHTML=`<label class="full">Produto<input data-k="nome" value="${esc(it.nome)}"></label>
+  const num=(k,l)=>`<label>${l}<input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${esc(it[k])}"></label>`;
+  F.innerHTML=`<label class="full">Nome do produto<input data-k="nome" value="${esc(it.nome)}"></label>
   <label>Categoria<select data-k="cat">${CATS.map((c,i)=>`<option value="${i}"${i==it.cat?' selected':''}>${c[0]}</option>`).join('')}</select></label>
   <label>Status<select data-k="st">${STS.map(s=>`<option${s==it.st?' selected':''}>${s}</option>`).join('')}</select></label>
   ${num('g','Filamento da peça (g)')}${num('purga','Purga de troca de cor (g)')}
@@ -309,18 +444,17 @@ function renderForm(){const it=S.ideas.find(i=>i.id===sel);const F=$('#form');
   ${num('emb','Embalagem (R$)')}${num('extra','Extras: ímã, LED, tinta (R$)')}
   <label>Licença<select data-k="lic">${LIC.map(s=>`<option${s==it.lic?' selected':''}>${s}</option>`).join('')}</select></label>
   <label>Testar preço (R$)<input type="number" inputmode="decimal" min="0" step="any" id="tp" value="${testPrice??''}" placeholder="opcional"></label>
-  <label>Preço de mercado (faixa)<input data-k="faixa" value="${esc(it.faixa)}" placeholder="ex.: R$ 49 a 89"></label>
-  <label>Concorrência no Brasil<input data-k="conc" value="${esc(it.conc)}" placeholder="ex.: baixa"></label>
+  ${it.pq?'':`<label>Preço de mercado (faixa)<input data-k="faixa" value="${esc(it.faixa)}" placeholder="ex.: R$ 49 a 89"></label><label>Concorrência no Brasil<input data-k="conc" value="${esc(it.conc)}" placeholder="ex.: baixa"></label>`}
   <label class="full">Link do modelo (MakerWorld, Printables…)<input type="url" data-k="link" value="${esc(it.link)}" placeholder="https://"></label>
-  <label class="full">Imagem: cole o endereço da imagem<input type="url" data-k="img" value="${esc(String(it.img||'').startsWith('data:')?'':it.img)}" placeholder="${String(it.img||'').startsWith('data:')?'foto enviada do computador':'https://… .jpg ou .png'}"></label>
+  <label class="full">Imagem: cole o endereço da imagem<input type="url" data-k="img" value="${esc(String(it.img||'').startsWith('data:')?'':it.img)}" placeholder="${String(it.img||'').startsWith('data:')?'foto enviada do computador':'botão direito na foto › Copiar endereço da imagem'}"></label>
   <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="filebtn">Enviar foto do computador<input type="file" accept="image/*" id="upImg"></label>${it.img?'<button id="rmImg">Remover imagem</button>':''}</div>
-  <label>Palavra-chave para buscar (inglês)<input data-k="busca" value="${esc(it.busca)}"></label>
+  <label>Palavra-chave de busca (inglês)<input data-k="busca" value="${esc(it.busca)}"></label>
   <label>Notas<input data-k="nota" value="${esc(it.nota)}"></label>
   <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button id="dup">Duplicar</button><button id="del">Excluir produto</button></div>`}
 function renderRes(){const it=S.ideas.find(i=>i.id===sel);if(!it){$('#rTab').innerHTML='';return}
   const im=safeUrl(it.img),ln=safeUrl(it.link);
-  $('#rPic').innerHTML=(im?`<img src="${esc(im)}" alt="${esc(it.nome)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'A imagem não carregou. Confira o endereço.'}))">`:`<span class="noimg">Sem imagem ainda. Cole o endereço da imagem ou envie uma foto.</span>`)+
-    `<p class="small">${ln?`<a href="${esc(ln)}" target="_blank" rel="noopener">Abrir modelo de referência</a> · `:''}${searchLinks(it)}</p>`;
+  $('#rPic').innerHTML=(im?`<img src="${esc(im)}" alt="${esc(it.nome)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'A imagem não carregou. Confira o endereço.'}))">`:`<span class="noimg">Sem foto ainda. Cole o endereço da imagem ou envie uma foto.</span>`)+
+    `<div class="links" style="margin-top:8px">${ln?`<a href="${esc(ln)}" target="_blank" rel="noopener">Abrir modelo de referência</a>`:''}${searchLinks(it)}</div>`;
   $('#rMkt').innerHTML=(it.faixa||it.conc)?`${it.faixa?`<b>Mercado paga:</b> ${esc(it.faixa)}`:''}${it.faixa&&it.conc?' · ':''}${it.conc?`<b>Concorrência no BR:</b> ${esc(it.conc)}`:''}`:'';
   const c=cost(it);$('#rName').textContent=it.nome+' · '+CATS[it.cat][0];$('#rCost').textContent=brl(c.total);
   $('#rBar').innerHTML=c.parts.filter(p=>p[1]>0).map(p=>`<span style="width:${p[1]/c.total*100}%;background:${p[2]}" title="${p[0]}"></span>`).join('');
@@ -329,59 +463,63 @@ function renderRes(){const it=S.ideas.find(i=>i.id===sel);if(!it){$('#rTab').inn
   $('#rTab').innerHTML=`<thead><tr><th>Canal</th><th>Preço sugerido</th><th>Taxa</th><th>Lucro</th>${tp?`<th>Lucro a ${brl(tp)}</th>`:''}</tr></thead><tbody>`+
   channels().map(([n,t])=>{const p=suggest(t,c.total),r=profit(t,c.total,p),rt=tp?profit(t,c.total,tp):null;
     return `<tr><td>${n}</td><td><b>${brl(p)}</b></td><td>${brl(r.fee)}</td><td class="${r.lucro<0?'neg':''}">${brl(r.lucro)}</td>${rt?`<td class="${rt.lucro<0?'neg':'pos'}">${brl(rt.lucro)} <span class="mut">(${Math.round(rt.lucro/tp*100)}%)</span></td>`:''}</tr>`}).join('')+'</tbody>'}
-function licTag(l){const k=l==='Só uso pessoal'?'t-no':l==='Verificar'?'t-ver':'t-ok';return `<span class="tag ${k}">${esc(l)}</span>`}
-function renderCats(){const fs=$('#fStatus').value,fo=$('#fOrig').value,ch=channels();
-  $('#cats').innerHTML=CATS.map((c,ci)=>{const list=S.ideas.filter(i=>i.cat==ci&&(!fs||i.st===fs)&&(!fo||(fo==='pq')===!!i.pq)).sort((a,b)=>(b.pq?1:0)-(a.pq?1:0));
-    return `<div class="cat" style="--cc:var(${c[1]})"><header><h3>${c[0]} <span class="mut small">${list.length}</span></h3><button class="chip" data-add="${ci}" aria-label="Nova ideia em ${c[0]}">+ ideia</button></header>`+
-    (list.length?list.map(i=>{const k=cost(i).total;const im=safeUrl(i.img);return `<button class="idea${i.id===sel?' sel':''}${im?' hasimg':''}" data-id="${esc(i.id)}">${im?`<img class="th" src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(i.nome)}${i.pq?' <span class="tag t-pq">pesquisa</span>':''}</b>${i.faixa||i.conc?`<span class="row"><span>${i.faixa?'mercado '+esc(i.faixa):''}</span><span>${i.conc?'concorrência: '+esc(i.conc):''}</span></span>`:''}<span class="row"><span>${+i.g+(+i.purga||0)} g · ${i.h} h · ${esc(i.st)}</span>${licTag(i.lic)}</span><span class="row"><span>custo ${brl(k)}</span><span>Pix ${brl(suggest(ch[0][1],k))} · Shopee ${brl(suggest(ch[2][1],k))}</span></span></button>`}).join(''):'<p class="small mut" style="padding:10px 4px">Nada aqui ainda.</p>')+'</div>'}).join('')}
-const BASE=[["filKg","Filamento (R$/kg)"],["kwh","Energia (R$/kWh)"],["watts","Consumo médio da A1 (W)"],["maq","Preço que pagou na impressora (R$)"],["vida","Vida útil estimada (h)"],["manut","Manutenção: bicos, placa (R$/h)"],["falha","Perda com falhas (%)"],["maoHora","Seu tempo vale (R$/h)"],["imposto","Imposto sobre venda (%)"],["margem","Margem de lucro desejada (%)"]];
-const FEES=[["mlc","ML Clássico (%)"],["mlp","ML Premium (%)"],["ml1","ML fixo até R$ 19"],["ml2","ML fixo R$ 19 a 48,99"],["ml3","ML fixo R$ 49 a 78,99"],["mlFrete","ML frete grátis acima de R$ 79 (R$)"],["s1p","Shopee até R$ 79,99 (%)"],["s1f","Shopee até R$ 79,99 (R$ fixo)"],["s2p","Shopee R$ 80 a 99,99 (%)"],["s2f","Shopee R$ 80 a 99,99 (R$)"],["s3p","Shopee R$ 100 a 199,99 (%)"],["s3f","Shopee R$ 100 a 199,99 (R$)"],["s4p","Shopee acima de R$ 200 (%)"],["s4f","Shopee acima de R$ 200 (R$)"],["amzp","Amazon comissão (%)"],["amzf","Amazon por item (R$)"],["card","Cartão/link de pagamento (%)"],["tk1p","TikTok abaixo de R$ 50 (%)"],["tk1f","TikTok abaixo de R$ 50 (R$ fixo)"],["tk2p","TikTok a partir de R$ 50 (%)"],["tk2f","TikTok a partir de R$ 50 (R$ fixo)"],["tkFrete","TikTok programa de frete (%)"],["tkAfil","TikTok comissão de afiliado (%)"]];
-const fields=(arr,obj,grp)=>arr.map(([k,l])=>`<label>${l}<input type="number" inputmode="decimal" step="any" min="0" data-g="${grp}" data-k="${k}" value="${obj[k]}"></label>`).join('');
 function renderPick(){$('#pick').innerHTML=CATS.map((c,ci)=>`<optgroup label="${c[0]}">`+S.ideas.filter(i=>i.cat==ci).map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>${esc(i.nome)}</option>`).join('')+'</optgroup>').join('')}
 const SHORT=["Pix","Cartão","Shopee","ML Clás.","ML Prem.","Amazon","TikTok"];
 function renderAllTab(){const ch=channels();
   $('#allTab').innerHTML=`<thead><tr><th>Produto</th><th>Custo</th>${SHORT.map(s=>`<th>${s}</th>`).join('')}<th>Mercado paga</th></tr></thead><tbody>`+
   S.ideas.map(i=>{const k=cost(i).total;return `<tr><td><button class="lnk" data-id="${esc(i.id)}">${esc(i.nome)}</button></td><td>${brl(k)}</td>${ch.map(c=>`<td>${brl(suggest(c[1],k))}</td>`).join('')}<td>${esc(i.faixa)||'–'}</td></tr>`}).join('')+'</tbody>'}
-function renderAll(){renderForm();renderRes();renderCats();renderPick();renderAllTab()}
+const BASE=[["filKg","Filamento (R$/kg)"],["kwh","Energia (R$/kWh)"],["watts","Consumo médio da A1 (W)"],["maq","Preço que pagou na impressora (R$)"],["vida","Vida útil estimada (h)"],["manut","Manutenção: bicos, placa (R$/h)"],["falha","Perda com falhas (%)"],["maoHora","Seu tempo vale (R$/h)"],["imposto","Imposto sobre venda (%)"],["margem","Margem de lucro desejada (%)"]];
+const FEES=[["mlc","ML Clássico (%)"],["mlp","ML Premium (%)"],["ml1","ML fixo até R$ 19"],["ml2","ML fixo R$ 19 a 48,99"],["ml3","ML fixo R$ 49 a 78,99"],["mlFrete","ML frete grátis acima de R$ 79 (R$)"],["s1p","Shopee até R$ 79,99 (%)"],["s1f","Shopee até R$ 79,99 (R$ fixo)"],["s2p","Shopee R$ 80 a 99,99 (%)"],["s2f","Shopee R$ 80 a 99,99 (R$)"],["s3p","Shopee R$ 100 a 199,99 (%)"],["s3f","Shopee R$ 100 a 199,99 (R$)"],["s4p","Shopee acima de R$ 200 (%)"],["s4f","Shopee acima de R$ 200 (R$)"],["amzp","Amazon comissão (%)"],["amzf","Amazon por item (R$)"],["card","Cartão/link de pagamento (%)"],["tk1p","TikTok abaixo de R$ 50 (%)"],["tk1f","TikTok abaixo de R$ 50 (R$ fixo)"],["tk2p","TikTok a partir de R$ 50 (%)"],["tk2f","TikTok a partir de R$ 50 (R$ fixo)"],["tkFrete","TikTok programa de frete (%)"],["tkAfil","TikTok comissão de afiliado (%)"]];
+const fields=(arr,obj,grp)=>arr.map(([k,l])=>`<label>${l}<input type="number" inputmode="decimal" step="any" min="0" data-g="${grp}" data-k="${k}" value="${obj[k]}"></label>`).join('');
+function renderFields(){$('#base').innerHTML=fields(BASE,S.base,'base');$('#fees').innerHTML=fields(FEES,S.fees,'fees')}
+function renderPrices(){renderForm();renderRes();renderPick();renderAllTab()}
+function renderAll(){renderIdeas();renderPrices()}
+function touch(){dirty=true;for(const b of [$('#saveBtn'),$('#saveBtnM')])b.disabled=false;$('#saveMsg').textContent='Alterações não salvas';
+  try{localStorage.setItem('cat3d-draft',JSON.stringify(S))}catch(e){$('#saveMsg').textContent='Memória do navegador cheia: remova algumas fotos ou baixe o backup'}}
+
 const TABS=['ideias','precos','regras'];
-function showTab(){let h=location.hash.slice(1);const t=TABS.includes(h)?h:(h==='licencas'?'regras':h==='calculadora'?'precos':'ideias');
-  for(const n of TABS){$('#tab-'+n).hidden=n!==t;document.querySelector(`[data-tab=${n}]`).setAttribute('aria-current',n===t?'page':'false')}
+function showTab(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:(h==='licencas'?'regras':'ideias');
+  for(const n of TABS)$('#tab-'+n).hidden=n!==t;
+  for(const a of $$('[data-tab]'))a.setAttribute('aria-current',a.dataset.tab===t?'page':'false');
   if(h==='licencas')$('#licencas').scrollIntoView();else window.scrollTo(0,0)}
 addEventListener('hashchange',showTab);
-function goPrecos(){if(location.hash!=='#precos')location.hash='precos';else window.scrollTo(0,0)}
-function touch(){dirty=true;$('#saveBtn').disabled=false;$('#saveMsg').textContent='Alterações não salvas';try{localStorage.setItem('cat3d-draft',JSON.stringify(S))}catch(e){$('#saveMsg').textContent='Memória do navegador cheia: remova algumas fotos ou baixe o backup'}}
-
-$('#base').innerHTML=fields(BASE,S.base,'base');$('#fees').innerHTML=fields(FEES,S.fees,'fees');
+const goPrecos=()=>{if(location.hash!=='#precos')location.hash='precos';else window.scrollTo(0,0)};
+let gridTimer;
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){clearTimeout(gridTimer);gridTimer=setTimeout(renderGrid,120);return}
   if(t.id==='tp'){testPrice=+t.value||null;renderRes();return}
-  if(t.id==='pick')return;if(t.dataset.g){S[t.dataset.g][t.dataset.k]=+t.value||0;touch();renderRes();renderCats();renderAllTab();return}
+  if(t.id==='pick'||t.dataset.st)return;
+  if(t.dataset.g){S[t.dataset.g][t.dataset.k]=+t.value||0;touch();renderRes();renderAllTab();renderIdeas();return}
   if(t.closest('#form')&&t.dataset.k){const it=S.ideas.find(i=>i.id===sel);const k=t.dataset.k;
-    it[k]=['nome','nota','lic','st','link','img','busca','faixa','conc'].includes(k)?t.value:(+t.value||0);touch();renderRes();renderCats();renderAllTab();if(k==='nome'||k==='cat')renderPick()}});
+    it[k]=['nome','nota','lic','st','link','img','busca','faixa','conc'].includes(k)?t.value:(+t.value||0);touch();renderRes();renderAllTab();renderIdeas();if(k==='nome'||k==='cat')renderPick()}});
+function importFile(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ideas||!o.base||!o.fees)throw 0;S=o;sel=S.ideas[0]?.id;renderFields();touch();renderAll();$('#saveMsg').textContent='Dados importados'}catch(err){$('#saveMsg').textContent='Arquivo inválido'}};r.readAsText(f)}
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.st){S.ideas.find(i=>i.id===t.dataset.st).st=t.value;touch();renderKpis();if($('#fStatus').value)renderGrid();if(t.dataset.st===sel)renderForm();return}
+  if(t.id==='pick'){sel=t.value;testPrice=null;renderPrices();return}
+  if(['fStatus','fOrig','sort'].includes(t.id)){renderGrid();return}
   if(t.id==='upImg'&&t.files[0]){const it=S.ideas.find(i=>i.id===sel),r=new FileReader();
-    r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+    r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),cv=document.createElement('canvas');
       cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-      it.img=cv.toDataURL('image/jpeg',0.78);touch();renderAll()};im.src=r.result};r.readAsDataURL(t.files[0])}
-  if(t.id==='impFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ideas||!o.base||!o.fees)throw 0;S=o;sel=S.ideas[0]?.id;
-      $('#base').innerHTML=fields(BASE,S.base,'base');$('#fees').innerHTML=fields(FEES,S.fees,'fees');touch();renderAll();$('#saveMsg').textContent='Dados importados'}catch(err){$('#saveMsg').textContent='Arquivo inválido'}};r.readAsText(t.files[0]);t.value=''}});
+      it.img=cv.toDataURL('image/jpeg',0.8);touch();renderAll()};im.src=r.result};r.readAsDataURL(t.files[0])}
+  if((t.id==='impFile'||t.id==='impFileM')&&t.files[0]){importFile(t.files[0]);t.value=''}});
+function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='impressora3d-backup-'+new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')+'.json';document.body.appendChild(a);a.click();a.remove();$('#saveMsg').textContent='Backup baixado'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.id){sel=b.dataset.id;testPrice=null;renderAll();goPrecos()}
-  else if(b.dataset.add){const id='n'+Date.now().toString(36);S.ideas.push({id,cat:+b.dataset.add,nome:'Nova ideia',g:50,purga:0,h:2,acab:10,emb:3,extra:0,lic:'Verificar',st:'Ideia',nota:'',link:'',busca:'',img:'',faixa:'',conc:'',pq:false});sel=id;touch();renderAll();goPrecos();$('#form input[data-k=nome]').select()}
-  else if(b.id==='dup'){const it=S.ideas.find(i=>i.id===sel);const id='n'+Date.now().toString(36);S.ideas.push({...it,id,nome:it.nome+' (cópia)'});sel=id;touch();renderAll()}
+  if(b.dataset.id){sel=b.dataset.id;testPrice=null;renderPrices();goPrecos()}
+  else if(b.dataset.cat!=null){fCat=+b.dataset.cat;renderChips();renderGrid()}
+  else if(b.dataset.add!=null){const id='n'+Date.now().toString(36);S.ideas.push({id,cat:Math.max(0,fCat),nome:'Nova ideia',g:50,purga:0,h:2,acab:10,emb:3,extra:0,lic:'Verificar',st:'Ideia',nota:'',link:'',busca:'',img:'',faixa:'',conc:'',pq:false});sel=id;touch();renderAll();goPrecos();setTimeout(()=>$('#form input[data-k=nome]')?.select(),50)}
+  else if(b.id==='dup'){const it=S.ideas.find(i=>i.id===sel);const id='n'+Date.now().toString(36);const c=structuredClone(it);for(const k of RESEARCH)delete c[k];S.ideas.push({...c,id,nome:it.nome+' (cópia)',pq:false,faixa:it.faixa,conc:it.conc});sel=id;touch();renderAll()}
   else if(b.id==='del'){if(b.dataset.c){S.ideas=S.ideas.filter(i=>i.id!==sel);sel=S.ideas[0]?.id;touch();renderAll()}else{b.dataset.c=1;b.textContent='Confirmar exclusão';b.classList.add('acc')}}
   else if(b.id==='rmImg'){S.ideas.find(i=>i.id===sel).img='';touch();renderAll()}
-  else if(b.id==='expBtn'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='catalogo-3d-dados.json';document.body.appendChild(a);a.click();a.remove();$('#saveMsg').textContent='Backup baixado'}
-  else if(b.id==='saveBtn')save()});
-$('#fStatus').addEventListener('change',renderCats);$('#fOrig').addEventListener('change',renderCats);
-$('#pick').addEventListener('change',e=>{sel=e.target.value;testPrice=null;renderAll()});
-async function save(){if(!dirty)return;$('#saveBtn').disabled=true;$('#saveMsg').textContent='Salvando…';
+  else if(b.id==='expBtn'||b.id==='expBtnM')exportData();
+  else if(b.id==='saveBtn'||b.id==='saveBtnM')save()});
+async function save(){if(!dirty)return;for(const b of [$('#saveBtn'),$('#saveBtnM')])b.disabled=true;$('#saveMsg').textContent='Salvando…';
+  if(!art){$('#saveMsg').textContent='Salvo neste navegador. Baixe um backup de vez em quando.';dirty=false;return}
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
   const html=TEMPLATE.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,z)=>a+json+z);
-  if(!art){$('#saveMsg').textContent='Salvo só neste navegador';dirty=false;return}
   try{await art.publish(html);try{localStorage.removeItem('cat3d-draft')}catch(e){};dirty=false;$('#saveMsg').textContent='Salvo'}
-  catch(err){$('#saveBtn').disabled=false;$('#saveMsg').textContent='Não foi possível salvar aqui ('+String(err?.code||err?.message||'erro').slice(0,40)+'). O rascunho fica neste navegador.'}}
-renderAll();showTab();
+  catch(err){for(const b of [$('#saveBtn'),$('#saveBtnM')])b.disabled=false;$('#saveMsg').textContent='Não foi possível salvar aqui. O rascunho fica neste navegador.'}}
+renderFields();renderAll();showTab();
 if(window.claude?.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
 }
 </script>
