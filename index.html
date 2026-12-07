@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catálogo 3D e preços</title>
-<meta name="claude:search" content="Catálogo de ideias de produtos impressos em 3D, com foto e link do modelo de referência, organizado por categoria (utilidades, decoração, embalagens, action figures), com calculadora de custo e preço de venda. Calcula filamento, energia, desgaste da impressora, falhas, acabamento e embalagem, e sugere preço para Mercado Livre, Shopee, Amazon e venda direta. Parecido com uma planilha de precificação de loja maker.">
+<meta name="claude:search" content="Catálogo de ideias de produtos impressos em 3D, com foto e link do modelo de referência, organizado por categoria (utilidades, decoração, embalagens, action figures), com calculadora de custo e preço de venda. Tem três abas: ideias com pesquisa de mercado, tabela de preço que calcula filamento, energia, desgaste, falhas, acabamento e embalagem e sugere preço para Mercado Livre, Shopee, Amazon, TikTok Shop e venda direta, e regras de taxas, frete e embalagem de cada canal. Parecido com uma planilha de precificação de loja maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -67,21 +67,53 @@ a{color:var(--acc)}.scroll{overflow-x:auto}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.filebtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .idea.hasimg{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px}.idea.hasimg>*:not(.th){grid-column:2}
 .th{grid-row:1/span 3;width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--line)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;margin-left:-16px}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;color:var(--mut);font-weight:700;text-decoration:none;border-bottom:4px solid transparent;font-size:17px}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab[hidden]{display:none}
+.filters{display:flex;gap:12px;flex-wrap:wrap}.filters label{width:180px}
+.t-pq{background:color-mix(in srgb,var(--c0) 16%,transparent);color:var(--c0)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.rule{border:1.5px solid var(--line);border-top:8px solid var(--cc);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.rule h3{font-size:22px;font-stretch:112%;margin-bottom:8px}
+.rule dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;font-size:15px}
+.rule dt{font-weight:700;color:var(--mut)}.rule dd{margin:0}
+.src{font-size:13.5px;margin-top:12px;color:var(--mut)}
+@media(max-width:480px){.rule dl{grid-template-columns:minmax(0,1fr)}.rule dd{margin-bottom:6px}}
+button.lnk{border:0;background:none;padding:0;min-height:36px;color:var(--acc);text-align:left;font-weight:600;text-decoration:underline;white-space:normal}
+#allTab td:first-child{min-width:200px}
 .warn{border-left:4px solid var(--acc);padding:6px 12px;background:var(--soft);border-radius:0 8px 8px 0;margin-top:12px}
 @media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:8px 4px}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap top">
+<header class="band" style="padding-bottom:20px"><div class="wrap top">
   <div><h1>Catálogo de impressões e preços</h1>
   <p class="mut">Bambu Lab A1 Combo · mesa 256 × 256 × 256 mm · até 4 cores com AMS Lite</p></div>
   <div class="savebar"><span id="saveMsg" class="small mut">Tudo salvo</span><button id="saveBtn" class="acc" disabled>Salvar alterações</button><button id="expBtn">Baixar backup</button><label class="filebtn">Importar backup<input type="file" accept=".json,application/json" id="impFile"></label></div>
 </div></header>
 
-<section class="band" style="padding-top:8px" id="calculadora"><div class="wrap">
+<nav class="tabs" aria-label="Seções"><div class="wrap tabrow">
+  <a href="#ideias" data-tab="ideias">Ideias</a><a href="#precos" data-tab="precos">Tabela de preço</a><a href="#regras" data-tab="regras">Regras</a>
+</div></nav>
+
+<main>
+<section class="tab" id="tab-ideias">
+<div class="band"><div class="wrap">
+  <div class="top"><div><h2>Ideias de produtos</h2><p class="mut small" style="max-width:75ch">As marcadas <span class="tag t-pq">pesquisa</span> vêm do levantamento “Produtos 3D em alta lá fora com pouca oferta no Brasil” (07/12/2026), com a faixa de preço que o mercado paga e a concorrência que achei aqui. Gramas e horas são estimativas: troque pelos números do Bambu Studio quando testar. Clique numa ideia para ver custo e preço.</p></div>
+  <div class="filters"><label>Status<select id="fStatus"><option value="">Todos</option><option>Ideia</option><option>Testar</option><option>À venda</option><option>Descartado</option></select></label>
+  <label>Origem<select id="fOrig"><option value="">Todas</option><option value="pq">Só da pesquisa</option><option value="eu">Só as outras</option></select></label></div></div>
+  <div class="cats" id="cats" style="margin-top:18px"></div>
+</div></div>
+</section>
+
+<section class="tab" id="tab-precos">
+<div class="band" id="calculadora"><div class="wrap">
   <h2>Quanto custa e por quanto vender</h2>
-  <p class="mut small">Escolha um produto no catálogo abaixo ou crie um novo. Os números de cada produto vêm do Bambu Studio (gramas e tempo do fatiamento). Para pôr imagem: na página do modelo, clique com o botão direito na foto, escolha “Copiar endereço da imagem” e cole no campo Imagem.</p>
+  <p class="mut small">Escolha o produto aqui ou clicando numa ideia. Os números vêm do Bambu Studio (gramas e tempo do fatiamento). Para pôr imagem: na página do modelo, clique com o botão direito na foto, escolha “Copiar endereço da imagem” e cole no campo Imagem.</p>
+  <label style="max-width:520px;margin-top:12px">Produto<select id="pick"></select></label>
   <div class="calc">
     <div class="form" id="form"></div>
     <div class="res">
@@ -91,61 +123,140 @@ a{color:var(--acc)}.scroll{overflow-x:auto}
       <div class="small mut">custo por unidade, antes das taxas</div>
       <div class="stackbar" id="rBar"></div>
       <div class="legend" id="rLeg"></div>
-      <div class="scroll" style="margin-top:18px"><table id="rTab"></table></div>
-      <p class="small mut" style="margin-top:8px">Preço sugerido = custo + taxas do canal + imposto + a margem que você escolheu, arredondado para ,90. Em “testar preço” você vê o lucro real num valor seu.</p>
+      <p class="small" id="rMkt"></p>
+      <div class="scroll" style="margin-top:14px"><table id="rTab"></table></div>
+      <p class="small mut" style="margin-top:8px">Preço sugerido = custo + taxas do canal + imposto + a margem que você escolheu, arredondado para ,90. Frete pago pelo comprador não entra. Em “testar preço” você vê o lucro real num valor seu.</p>
     </div>
   </div>
-</div></section>
-
-<section class="band" style="background:var(--soft)" id="catalogo"><div class="wrap">
-  <div class="top"><div><h2>Catálogo de ideias</h2><p class="mut small">Os produtos de exemplo usam gramas e horas estimadas: troque pelos valores do fatiador quando testar cada um.</p></div>
-  <label style="width:200px">Mostrar<select id="fStatus"><option value="">Todos os status</option><option>Ideia</option><option>Testar</option><option>À venda</option><option>Descartado</option></select></label></div>
-  <div class="cats" id="cats" style="margin-top:16px"></div>
-</div></section>
-
-<section class="band" id="ajustes"><div class="wrap">
+</div></div>
+<div class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>Todos os produtos lado a lado</h2>
+  <p class="mut small">Preço sugerido em cada canal com os seus custos e a sua margem. Clique no nome para abrir na calculadora.</p>
+  <div class="scroll" style="margin-top:12px"><table id="allTab"></table></div>
+</div></div>
+<div class="band"><div class="wrap">
   <h2>Seus custos base</h2>
   <p class="mut small">Valem para todos os produtos. Ajuste com o preço real do seu filamento e da sua conta de luz.</p>
   <div class="grid3" id="base" style="margin-top:12px"></div>
-  <h2 style="margin-top:36px">Taxas dos marketplaces</h2>
-  <p class="mut small">Pesquisadas em 07/12/2026. As taxas mudam com frequência e variam por categoria: confira no simulador de cada plataforma antes de anunciar.</p>
+  <h2 style="margin-top:36px">Taxas usadas na conta</h2>
+  <p class="mut small">Pesquisadas em 07/12/2026 e explicadas na aba <a href="#regras">Regras</a>. Mudam com frequência e variam por categoria: confira no simulador de cada plataforma antes de anunciar.</p>
   <div class="grid3" id="fees" style="margin-top:12px"></div>
-  <div class="warn small">
-    <p><b>Mercado Livre:</b> Clássico 10 a 14% e Premium 15 a 19% conforme a categoria. Abaixo de R$ 79 há custo fixo por unidade (R$ 6,25 até R$ 19; R$ 6,65 até R$ 48,99; R$ 7,75 até R$ 78,99). A partir de R$ 79 o frete grátis é por sua conta. <a href="https://viniensina.com.br/taxa-mercado-livre/">fonte</a></p>
-    <p><b>Shopee</b> (desde 01/10/2026): até R$ 79,99 cobra 20% + R$ 4,50; de R$ 80 a 99,99 cobra 14% + R$ 16; de R$ 100 a 199,99 cobra 14% + R$ 20; acima disso 14% + R$ 26. CPF com mais de 450 pedidos em 90 dias paga R$ 3 a mais por item. <a href="https://viniensina.com.br/taxa-da-shopee/">fonte</a></p>
-    <p><b>Amazon:</b> 12 a 15% por categoria (brinquedos 15%). Plano Individual soma R$ 2 por item; o Profissional custa R$ 19/mês sem taxa por item. <a href="https://gosmarter.com.br/taxas-amazon-brasil-2026/">fonte</a></p>
-    <p><b>Elo7 fechou em 11/05/2026</b> e não aceita mais pedidos, por isso saiu da conta. <a href="https://www.nuvemshop.com.br/blog/como-vender-no-elo7/">fonte</a></p>
-  </div>
-</div></section>
+</div></div>
+</section>
 
-<section class="band" style="background:var(--soft)" id="licencas"><div class="wrap">
+<section class="tab" id="tab-regras">
+<div class="band"><div class="wrap">
+  <h2>Regras de cada canal</h2>
+  <p class="mut small" style="max-width:75ch">Taxas, frete, tamanho de embalagem e prazos, pesquisados em 07/12/2026. Onde a plataforma não publica o número, está escrito para conferir no painel do vendedor. O Elo7 fechou em 11/05/2026 e não aceita mais pedidos (<a href="https://www.nuvemshop.com.br/blog/como-vender-no-elo7/">fonte</a>).</p>
+  <div class="rules" style="margin-top:18px">
+
+  <article class="rule" style="--cc:#d4b300"><h3>Mercado Livre</h3>
+    <dl>
+      <dt>Comissão</dt><dd>Clássico 10 a 14% e Premium 15 a 19%, conforme a categoria. O Premium mostra parcelamento sem juros, o Clássico não.</dd>
+      <dt>Custo fixo</dt><dd>Só abaixo de R$ 79: R$ 6,25 até R$ 19; R$ 6,65 de R$ 19 a 48,99; R$ 7,75 de R$ 49 a 78,99.</dd>
+      <dt>Frete</dt><dd>A partir de R$ 79 o frete grátis é obrigatório e <b>quem paga é você</b>, com desconto do ML conforme a reputação (verde costuma ter 40 a 50%). Abaixo de R$ 79 o comprador paga, ou você ativa frete grátis e paga.</dd>
+      <dt>Peso cobrado</dt><dd>O maior entre o peso real e o cubado. Cadastre medidas reais da caixa: medida exagerada encarece o frete.</dd>
+      <dt>Tamanho e peso</dt><dd>Os limites exatos de cada modalidade (Coleta, Agência, Flex) ficam no painel. Peças de impressora 3D ficam muito abaixo deles.</dd>
+      <dt>Prazo</dt><dd>Despachar no prazo mostrado na venda. Atraso derruba a reputação, e com ela o desconto no frete.</dd>
+      <dt>Para 3D</dt><dd>Personagens e marcas são denunciados e podem bloquear a conta. Foto boa e título com medida em cm ajudam muito.</dd>
+    </dl>
+    <p class="src"><a href="https://viniensina.com.br/taxa-mercado-livre/">taxas</a> · <a href="https://gosmarter.com.br/frete-gratis-mercado-livre-2026-regras/">frete</a></p></article>
+
+  <article class="rule" style="--cc:#ee4d2d"><h3>Shopee</h3>
+    <dl>
+      <dt>Comissão</dt><dd>Desde 01/10/2026: até R$ 79,99 cobra 20% + R$ 4,50; de R$ 80 a 99,99 cobra 14% + R$ 16; de R$ 100 a 199,99 cobra 14% + R$ 20; acima disso 14% + R$ 26. Igual para CPF e CNPJ.</dd>
+      <dt>Extra no CPF</dt><dd>Mais R$ 3 por item se passar de 450 pedidos em 90 dias. Acima de R$ 81 mil por ano a Shopee exige CNPJ e nota.</dd>
+      <dt>Frete</dt><dd>A Shopee subsidia parte do frete e desconta o resto do repasse. Itens pesados ou rotas caras podem sobrar para você ou para o comprador.</dd>
+      <dt>Prazo</dt><dd>Postar em até 2 dias úteis na logística da Shopee, ou até 3 dias úteis com envio próprio. Atraso cancela o pedido e pode suspender a loja.</dd>
+      <dt>Tamanho e peso</dt><dd>Confira os limites da sua modalidade no Seller Centre. Leve em agência Shopee ou ponto parceiro; coleta só para quem tem volume.</dd>
+      <dt>Para 3D</dt><dd>A faixa até R$ 79,99 é a mais cara em %: item de R$ 20 perde quase metade em taxa. Venda em kit para subir o ticket.</dd>
+    </dl>
+    <p class="src"><a href="https://viniensina.com.br/taxa-da-shopee/">taxas</a> · <a href="https://blog.bling.com.br/prazo-de-envio-shopee/">prazos</a> · <a href="https://gosmarter.com.br/tabela-frete-shopee-2026/">frete</a></p></article>
+
+  <article class="rule" style="--cc:#ff9900"><h3>Amazon</h3>
+    <dl>
+      <dt>Comissão</dt><dd>12 a 15% conforme a categoria (Casa e Cozinha 12 a 15%, Brinquedos 15%), calculada sobre o preço com frete.</dd>
+      <dt>Plano</dt><dd>Individual: sem mensalidade, R$ 2 por item vendido. Profissional: R$ 19 por mês sem taxa por item. Passou de 10 vendas por mês, o Profissional compensa.</dd>
+      <dt>Frete</dt><dd>Três jeitos: você mesmo envia e define o frete; DBA, em que a Amazon coleta na sua casa, dá selo Prime e cobra tarifa de envio por peso; ou FBA, em que você manda estoque para o galpão e paga manuseio e armazenagem.</dd>
+      <dt>Peso cobrado</dt><dd>O maior entre o peso real e o cubado.</dd>
+      <dt>Para 3D</dt><dd>Para começar, envio próprio ou DBA. FBA só quando um produto girar todo mês, porque estoque parado paga armazenagem.</dd>
+    </dl>
+    <p class="src"><a href="https://gosmarter.com.br/taxas-amazon-brasil-2026/">taxas</a> · <a href="https://gosmarter.com.br/amazon-frete-envio-fba-dba-2026-seller/">envio</a></p></article>
+
+  <article class="rule" style="--cc:#25f4ee"><h3>TikTok Shop</h3>
+    <dl>
+      <dt>Comissão</dt><dd>Desde 15/07/2026: abaixo de R$ 50 cobra 10% + R$ 4; a partir de R$ 50 cobra 6% + R$ 6. A base é o preço depois dos seus descontos.</dd>
+      <dt>Frete</dt><dd>Programa de Taxas de Envio: mais 6% sobre o item entregue (máximo R$ 50 por produto), e o frete grátis ou reduzido é dividido entre comprador, TikTok e você. A inscrição é automática.</dd>
+      <dt>Afiliados</dt><dd>Criadores que divulgam seu produto ganham uma comissão que <b>você</b> define, além das taxas. Coloque essa % no campo “afiliado” da tabela.</dd>
+      <dt>Tamanho e peso</dt><dd>Até 30 kg, maior lado até 100 cm e soma dos três lados até 200 cm.</dd>
+      <dt>Prazo</dt><dd>Pronto para envio em 1 dia útil e em trânsito em 2. Sem envio em 6 dias úteis, o pedido é cancelado.</dd>
+      <dt>Novato</dt><dd>Há promoção de 60 dias sem comissão para lojas novas, com missões e teto de R$ 17 mil. Confira as condições no Seller Center.</dd>
+      <dt>Para 3D</dt><dd>É o canal que mais combina com impressão 3D: vídeo da peça saindo da impressora ou de um brinquedo cinético vende sozinho.</dd>
+    </dl>
+    <p class="src"><a href="https://viniensina.com.br/taxas-tiktok-shop/">taxas</a> · <a href="https://marketplace.anymarket.com.br/guia-de-logistica-tiktok-shop/">logística</a></p></article>
+
+  <article class="rule" style="--cc:var(--ok)"><h3>Venda direta (Instagram, WhatsApp, site)</h3>
+    <dl>
+      <dt>Taxa</dt><dd>Pix: zero. Cartão ou link de pagamento: de 3 a 5% conforme a maquininha ou o app (ajuste o campo “cartão” na tabela).</dd>
+      <dt>Frete</dt><dd>O cliente paga. Cote nos Correios ou num agregador de fretes e some no total; retirada em mão sai de graça.</dd>
+      <dt>Tamanho e peso</dt><dd>Nos Correios, o pacote vai até 30 kg, com no máximo 100 cm por lado e 200 cm na soma. O mínimo é 16 × 11 × 2 cm: peça muito pequena vai numa caixa desse tamanho.</dd>
+      <dt>Personalizados</dt><dd>Cobre um sinal (por exemplo 50%) antes de imprimir foto, nome ou boneco por IA, porque não dá para revender se o cliente desistir.</dd>
+      <dt>Para 3D</dt><dd>Melhor margem de todas. Use os marketplaces para ser achado e traga o cliente que volta para o Pix.</dd>
+    </dl></article>
+
+  <article class="rule" style="--cc:var(--c2)"><h3>Embalagem para peças impressas</h3>
+    <dl>
+      <dt>Peso cubado</dt><dd>As transportadoras cobram pelo maior entre o peso real e o cubado. Nos Correios, o cubado é comprimento × largura × altura em cm ÷ 6.000. Exemplo: caixa de 30 × 20 × 20 cm “pesa” 2 kg, mesmo com uma peça de 200 g dentro.</dd>
+      <dt>Caixa justa</dt><dd>Use a menor caixa em que a peça cabe com 2 cm de proteção de cada lado. A mesa da A1 tem 25,6 cm, então uma peça máxima pede caixa de uns 30 × 30 × 30 cm.</dd>
+      <dt>Proteção</dt><dd>Plástico bolha ou papel amassado em volta, e peças articuladas presas com fita para não quebrar a junta. Luminária: LED separado num saquinho.</dd>
+      <dt>Custo</dt><dd>Coloque caixa, bolha, fita e etiqueta no campo “Embalagem” de cada produto.</dd>
+    </dl></article>
+  </div>
+</div></div>
+
+<div class="band" style="background:var(--soft)" id="licencas"><div class="wrap">
   <h2>Posso vender isso? Licenças dos modelos</h2>
-  <p class="mut small" style="max-width:70ch">Baixar de graça não dá direito de vender a impressão. Antes de anunciar, olhe a licença na página do modelo e anote no campo “licença” de cada produto.</p>
+  <p class="mut small" style="max-width:70ch">Baixar de graça não dá direito de vender a impressão. Antes de anunciar, olhe a licença na página do modelo, tire um print dela e anote no campo “licença” de cada produto.</p>
   <div class="lic" style="margin-top:16px">
     <div style="--cc:var(--bad)"><h3>Não pode vender</h3><p>CC BY-NC, CC BY-NC-SA, “Standard Digital File License” e qualquer modelo marcado como uso pessoal. Boa parte do MakerWorld está nesse grupo.</p></div>
-    <div style="--cc:var(--ok)"><h3>Pode vender</h3><p>CC0, CC BY e CC BY-SA (dando crédito ao autor no anúncio), MIT, e modelos cujo autor libera uso comercial por escrito. Gridfinity, por exemplo, é aberto.</p></div>
-    <div style="--cc:var(--acc)"><h3>Licença comercial paga</h3><p>No MakerWorld, alguns criadores vendem a “Commercial License Membership”, uma assinatura de US$ 3 a 300 por mês que libera vender as impressões dos modelos deles, nos termos que cada criador define. <a href="https://blog.bambulab.com/empowering-our-creators-with-new-commercial-license-membership">detalhes</a></p></div>
+    <div style="--cc:var(--ok)"><h3>Pode vender</h3><p>CC0, CC BY e CC BY-SA (dando crédito ao autor no anúncio), MIT, e modelos cujo autor libera uso comercial por escrito. O Gridfinity original é MIT.</p></div>
+    <div style="--cc:var(--acc)"><h3>Licença comercial paga</h3><p>No MakerWorld, alguns criadores vendem a “Commercial License Membership”, uma assinatura de US$ 3 a 300 por mês que libera vender as impressões dos modelos deles. No Thangs e no Patreon há planos parecidos. <a href="https://blog.bambulab.com/empowering-our-creators-with-new-commercial-license-membership">detalhes</a></p></div>
     <div style="--cc:var(--c2)"><h3>Gerados por IA</h3><p>Meshy no plano grátis: licença CC BY 4.0, pode vender dando crédito à Meshy. Nos planos pagos o modelo é seu. <a href="https://help.meshy.ai/en/articles/9992001-can-i-use-my-generated-assets-for-commercial-projects">fonte</a> Rodin e outros: confira os termos do seu plano.</p></div>
-    <div style="--cc:var(--c3)"><h3>Personagens famosos</h3><p>Pokémon, Marvel, anime, Disney e times de futebol são marcas protegidas. Mesmo com modelo liberado ou feito por IA, vender é infração, e Mercado Livre e Shopee derrubam o anúncio. Em action figures, foque em personagens próprios ou bonecos personalizados de clientes.</p></div>
+    <div style="--cc:var(--c3)"><h3>Personagens e marcas</h3><p>Pokémon, Marvel, Stitch, Labubu, anime, times de futebol e miniaturas de Warhammer são protegidos. Mesmo com modelo liberado ou feito por IA, vender é infração, e os marketplaces derrubam o anúncio. Em action figures, foque em personagens próprios ou bonecos personalizados de clientes.</p></div>
   </div>
-</div></section>
+</div></div>
+</section>
+</main>
 
-<script type="application/json" id="state">{"v":1,"base":{"filKg":110,"kwh":0.9,"watts":95,"maq":4500,"vida":5000,"manut":0.3,"falha":10,"maoHora":25,"imposto":0,"margem":35},"fees":{"mlc":13,"mlp":18,"ml1":6.25,"ml2":6.65,"ml3":7.75,"mlFrete":22,"s1p":20,"s1f":4.5,"s2p":14,"s2f":16,"s3p":14,"s3f":20,"s4p":14,"s4f":26,"amzp":14,"amzf":2,"card":4.99},"ideas":[{"id":"u1","cat":0,"nome":"Suporte de headset de mesa","g":120,"purga":0,"h":4,"acab":10,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2728923-headset-stand","busca":"headset stand","img":""},
-{"id":"u2","cat":0,"nome":"Kit Gridfinity para gaveta (base + 6 caixinhas)","g":180,"purga":0,"h":7,"acab":10,"emb":4,"extra":0,"lic":"Livre p/ venda","st":"Testar","nota":"Gridfinity é aberto; vender kits sob medida para a gaveta do cliente.","link":"https://www.printables.com/model/1013757-gridfinity-baseplate-zack-freedman-original-design","busca":"gridfinity","img":""},
-{"id":"u3","cat":0,"nome":"Suporte de controle PS5/Xbox (par)","g":90,"purga":0,"h":3,"acab":5,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2309147-ps5-controller-stand","busca":"controller stand","img":""},
-{"id":"u4","cat":0,"nome":"Clipes organizadores de cabo (kit 10)","g":25,"purga":0,"h":1,"acab":5,"emb":1.5,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Barato demais para marketplace sozinho: vender em kit.","link":"","busca":"cable clip","img":""},
-{"id":"d1","cat":1,"nome":"Letreiro com nome, 3 cores","g":45,"purga":30,"h":2.5,"acab":10,"emb":3,"extra":0,"lic":"Modelo próprio","st":"Testar","nota":"Personalizado: feito no próprio Bambu Studio com texto.","link":"","busca":"name sign multicolor","img":""},
-{"id":"d2","cat":1,"nome":"Luminária litofane com foto do cliente","g":70,"purga":0,"h":5,"acab":15,"emb":5,"extra":15,"lic":"Modelo próprio","st":"Ideia","nota":"Extra = kit LED + cabo USB.","link":"https://makerworld.com/en/models/1905282-lithophane-light-box_2-0","busca":"lithophane box","img":""},
-{"id":"d3","cat":1,"nome":"Vaso espiral (modo vaso)","g":80,"purga":0,"h":3,"acab":5,"emb":5,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"","busca":"spiral vase mode","img":""},
-{"id":"d4","cat":1,"nome":"Mapa topográfico da cidade, multicor","g":130,"purga":60,"h":7,"acab":15,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"","busca":"topographic map city","img":""},
-{"id":"e1","cat":2,"nome":"Caixa presente com nome na tampa","g":60,"purga":15,"h":3,"acab":10,"emb":2,"extra":0,"lic":"Modelo próprio","st":"Ideia","nota":"","link":"","busca":"gift box name lid","img":""},
-{"id":"e2","cat":2,"nome":"Lembrancinha de festa (lote de 10)","g":150,"purga":20,"h":6,"acab":20,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Casamento, chá de bebê, aniversário.","link":"","busca":"party favor","img":""},
-{"id":"e3","cat":2,"nome":"Caixinha para anel ou joia","g":35,"purga":10,"h":2,"acab":10,"emb":2,"extra":3,"lic":"Verificar","st":"Ideia","nota":"Extra = forro de feltro.","link":"https://printables.com/model/1171053-art-deco-wedding-ring-box-print-in-place","busca":"ring box","img":""},
-{"id":"e4","cat":2,"nome":"Display de produto para loja","g":110,"purga":0,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Modelo próprio","st":"Ideia","nota":"Venda B2B para lojas da sua cidade.","link":"","busca":"product display stand","img":""},
-{"id":"a1","cat":3,"nome":"Dragão articulado (flexi)","g":70,"purga":0,"h":4,"acab":10,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Muitos flexi são CC BY-NC: procure um com licença comercial.","link":"https://makerworld.com/en/models/701713-flexi-dragon","busca":"flexi dragon","img":""},
-{"id":"a2","cat":3,"nome":"Boneco personalizado a partir de foto (IA)","g":60,"purga":40,"h":6,"acab":45,"emb":5,"extra":5,"lic":"IA (Meshy/Rodin)","st":"Testar","nota":"Gerar no Meshy/Rodin a partir da foto do cliente. Extra = tinta/verniz.","link":"https://www.meshy.ai/","busca":"figure","img":""},
-{"id":"a3","cat":3,"nome":"Miniatura para RPG (kit 5)","g":30,"purga":0,"h":4,"acab":20,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Bico 0,2 mm melhora muito o detalhe.","link":"","busca":"tabletop miniature","img":""},
-{"id":"a4","cat":3,"nome":"Chaveiro de personagem próprio","g":12,"purga":8,"h":0.7,"acab":5,"emb":1,"extra":1.5,"lic":"Modelo próprio","st":"Ideia","nota":"Extra = argola.","link":"","busca":"keychain","img":""}]}</script>
+
+<script type="application/json" id="state">{"v":2,"base":{"filKg":110,"kwh":0.9,"watts":95,"maq":4500,"vida":5000,"manut":0.3,"falha":10,"maoHora":25,"imposto":0,"margem":35},"fees":{"mlc":13,"mlp":18,"ml1":6.25,"ml2":6.65,"ml3":7.75,"mlFrete":22,"s1p":20,"s1f":4.5,"s2p":14,"s2f":16,"s3p":14,"s3f":20,"s4p":14,"s4f":26,"amzp":14,"amzf":2,"card":4.99,"tk1p":10,"tk1f":4,"tk2p":6,"tk2f":6,"tkFrete":6,"tkAfil":0},"ideas":[{"id":"u2","cat":0,"nome":"Organizador de gaveta sob medida (Gridfinity)","g":180,"purga":0,"h":7,"acab":10,"emb":4,"extra":0,"lic":"Livre p/ venda","st":"Testar","nota":"Venda como “organizador de gaveta sob medida”: o cliente manda largura e profundidade da gaveta. Gridfinity original é MIT (mantenha o aviso de autoria). Cuidado com remixes do MakerWorld com Standard Digital File License.","link":"https://www.printables.com/model/1013757-gridfinity-baseplate-zack-freedman-original-design","busca":"gridfinity","img":"","faixa":"R$ 59 a 149","conc":"Quase nenhuma","pq":true},
+{"id":"d2","cat":1,"nome":"Luminária litofane com foto do cliente","g":70,"purga":0,"h":5,"acab":15,"emb":5,"extra":15,"lic":"Modelo próprio","st":"Ideia","nota":"Gerada da foto do cliente com gerador de litofania: sem problema de licença. Dá para fazer colorida (CMYK) no AMS. Extra = kit LED + cabo USB. Pico no Natal, Dia das Mães e Namorados.","link":"https://makerworld.com/en/models/1905282-lithophane-light-box_2-0","busca":"lithophane box","img":"","faixa":"R$ 79 a 149","conc":"Média","pq":true},
+{"id":"r1","cat":1,"nome":"Luminária de design (ondulada, plissada, cogumelo)","g":180,"purga":0,"h":8,"acab":15,"emb":8,"extra":25,"lic":"Verificar","st":"Ideia","faixa":"R$ 89 a 189","conc":"Baixa nesse estilo","link":"https://thangs.com/designer/Slimprint/3d-model/WAVY%20Lantern%20Lamp%20-%20E26%2FE27%20socket%20compatible-1569514/memberships","busca":"wavy lamp","nota":"Use LED USB ou bateria, não fiação 127/220 V. Cúpula até 25 cm cabe na mesa. Licença comercial via assinatura do designer. Extra = LED.","img":"","pq":true},
+{"id":"r3","cat":3,"nome":"Tourbillon / brinquedo cinético de mesa","g":150,"purga":40,"h":10,"acab":30,"emb":8,"extra":0,"lic":"Só uso pessoal","st":"Ideia","faixa":"R$ 119 a 229","conc":"Nenhuma encontrada","link":"https://makerworld.com/models/129257","busca":"tourbillon","nota":"O Triple Axis Tourbillon do MakerWorld tem Standard Digital File License: peça autorização ao designer ou ache versão com licença comercial.","img":"","pq":true},
+{"id":"r4","cat":2,"nome":"Caixa íris (porta-joias, embalagem de presente)","g":70,"purga":20,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 49 a 89","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/1725832-parametric-iris-box","busca":"iris box","nota":"Viralizou no TikTok. Dá para vender em lote para lojas de semijoias.","img":"","pq":true},
+{"id":"r6","cat":3,"nome":"Ovo de dragão com dragão cristal articulado","g":200,"purga":30,"h":12,"acab":20,"emb":8,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 99 a 159","conc":"Média, quase toda importada","link":"https://thangs.com/designer/Cinderwing3D/3d-model/Crystalwing%20Dragon-1060834/memberships","busca":"dragon egg","nota":"Cinderwing3D vende assinatura com uso comercial no Thangs.","img":"","pq":true},
+{"id":"r7","cat":2,"nome":"Insert para jogo de tabuleiro","g":250,"purga":0,"h":12,"acab":15,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 79 a 149","conc":"Baixa","link":"","busca":"board game insert","nota":"Escreva “compatível com”, sem logo nem arte do jogo. Confira se a caixa nacional tem as mesmas medidas.","img":"","pq":true},
+{"id":"r8","cat":3,"nome":"Chaveiro clicker de teclado","g":15,"purga":10,"h":0.8,"acab":10,"emb":1.5,"extra":6,"lic":"Verificar","st":"Ideia","faixa":"R$ 25 a 45","conc":"Baixa no nacional","link":"","busca":"keyboard clicker keychain","nota":"Extra = switch mecânico comprado em lote. Bom para TikTok Shop e brinde em lote.","img":"","pq":true},
+{"id":"r9","cat":0,"nome":"Kit sob a mesa: gancho de headset + canaleta + suporte de controle","g":120,"purga":0,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 59","conc":"Baixa","link":"","busca":"under desk headphone hook","nota":"Vender em kit para subir o ticket.","img":"","pq":true},
+{"id":"r10","cat":1,"nome":"Máquina de bolinha infinita (marble run)","g":300,"purga":0,"h":16,"acab":30,"emb":10,"extra":20,"lic":"Verificar","st":"Ideia","faixa":"R$ 129 a 249","conc":"Nenhuma encontrada","link":"https://makerworld.com/en/models/944483-infinite-marble-loop","busca":"marble run","nota":"Extra = bolinhas de aço e, em alguns modelos, motor.","img":"","pq":true},
+{"id":"r11","cat":0,"nome":"Expositor de parede para coleção (carrinhos, tênis, miniaturas)","g":150,"purga":0,"h":6,"acab":10,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 119","conc":"A validar","link":"","busca":"hot wheels display wall","nota":"Suporte de raquete de beach tennis já está lotado: procure nichos vazios.","img":"","pq":true},
+{"id":"r12","cat":1,"nome":"Vaso autoirrigável / estação de propagação","g":120,"purga":0,"h":5,"acab":5,"emb":5,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 39 a 89","conc":"Muito baixa","link":"","busca":"self watering pot","nota":"Prioridade média: vende mais no Etsy que no eBay.","img":"","pq":true},
+{"id":"r13","cat":0,"nome":"Painel Multiboard com acessórios","g":400,"purga":0,"h":18,"acab":20,"emb":12,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 149 a 399","conc":"Nenhuma encontrada","link":"","busca":"multiboard","nota":"Vender exige o plano comercial Multipartner (teto de US$ 50 mil por ano). Peça grande, frete caro: prioridade baixa.","img":"","pq":true},
+{"id":"r14","cat":3,"nome":"Espada/katana retrátil print-in-place","g":60,"purga":20,"h":3,"acab":5,"emb":4,"extra":0,"lic":"Verificar","st":"Ideia","faixa":"R$ 29 a 49","conc":"Baixa, mas preço baixo","link":"","busca":"retractable sword print in place","nota":"Só vale com diferencial: multicor ou tamanho grande.","img":"","pq":true},
+{"id":"u1","cat":0,"nome":"Suporte de headset de mesa","g":120,"purga":0,"h":4,"acab":10,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2728923-headset-stand","busca":"headset stand","img":"","faixa":"","conc":"","pq":false},
+{"id":"u3","cat":0,"nome":"Suporte de controle PS5/Xbox (par)","g":90,"purga":0,"h":3,"acab":5,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"https://makerworld.com/en/models/2309147-ps5-controller-stand","busca":"controller stand","img":"","faixa":"","conc":"","pq":false},
+{"id":"u4","cat":0,"nome":"Clipes organizadores de cabo (kit 10)","g":25,"purga":0,"h":1,"acab":5,"emb":1.5,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Barato demais para marketplace sozinho: vender em kit.","link":"","busca":"cable clip","img":"","faixa":"","conc":"","pq":false},
+{"id":"d1","cat":1,"nome":"Letreiro com nome, 3 cores","g":45,"purga":30,"h":2.5,"acab":10,"emb":3,"extra":0,"lic":"Modelo próprio","st":"Testar","nota":"Personalizado: feito no próprio Bambu Studio com texto.","link":"","busca":"name sign multicolor","img":"","faixa":"","conc":"","pq":false},
+{"id":"d3","cat":1,"nome":"Vaso espiral (modo vaso)","g":80,"purga":0,"h":3,"acab":5,"emb":5,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"","busca":"spiral vase mode","img":"","faixa":"","conc":"","pq":false},
+{"id":"d4","cat":1,"nome":"Mapa topográfico da cidade, multicor","g":130,"purga":60,"h":7,"acab":15,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","nota":"","link":"","busca":"topographic map city","img":"","faixa":"","conc":"","pq":false},
+{"id":"e1","cat":2,"nome":"Caixa presente com nome na tampa","g":60,"purga":15,"h":3,"acab":10,"emb":2,"extra":0,"lic":"Modelo próprio","st":"Ideia","nota":"","link":"","busca":"gift box name lid","img":"","faixa":"","conc":"","pq":false},
+{"id":"e2","cat":2,"nome":"Lembrancinha de festa (lote de 10)","g":150,"purga":20,"h":6,"acab":20,"emb":6,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Casamento, chá de bebê, aniversário.","link":"","busca":"party favor","img":"","faixa":"","conc":"","pq":false},
+{"id":"e3","cat":2,"nome":"Caixinha para anel ou joia","g":35,"purga":10,"h":2,"acab":10,"emb":2,"extra":3,"lic":"Verificar","st":"Ideia","nota":"Extra = forro de feltro.","link":"https://printables.com/model/1171053-art-deco-wedding-ring-box-print-in-place","busca":"ring box","img":"","faixa":"","conc":"","pq":false},
+{"id":"e4","cat":2,"nome":"Display de produto para loja","g":110,"purga":0,"h":4,"acab":10,"emb":4,"extra":0,"lic":"Modelo próprio","st":"Ideia","nota":"Venda B2B para lojas da sua cidade.","link":"","busca":"product display stand","img":"","faixa":"","conc":"","pq":false},
+{"id":"a1","cat":3,"nome":"Dragão articulado (flexi)","g":70,"purga":0,"h":4,"acab":10,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"O dragão pequeno avulso despencou de preço lá fora. Prefira o ovo + dragão grande. Muitos flexi são CC BY-NC.","link":"https://makerworld.com/en/models/701713-flexi-dragon","busca":"flexi dragon","img":"","faixa":"","conc":"","pq":false},
+{"id":"a2","cat":3,"nome":"Boneco personalizado a partir de foto (IA)","g":60,"purga":40,"h":6,"acab":45,"emb":5,"extra":5,"lic":"IA (Meshy/Rodin)","st":"Testar","nota":"Gerar no Meshy/Rodin a partir da foto do cliente. Extra = tinta/verniz.","link":"https://www.meshy.ai/","busca":"figure","img":"","faixa":"","conc":"","pq":false},
+{"id":"a3","cat":3,"nome":"Miniatura para RPG (kit 5)","g":30,"purga":0,"h":4,"acab":20,"emb":3,"extra":0,"lic":"Verificar","st":"Ideia","nota":"Bico 0,2 mm melhora o detalhe. Nada de cópias de Warhammer e outras marcas.","link":"","busca":"tabletop miniature","img":"","faixa":"","conc":"","pq":false},
+{"id":"a4","cat":3,"nome":"Chaveiro de personagem próprio","g":12,"purga":8,"h":0.7,"acab":5,"emb":1,"extra":1.5,"lic":"Modelo próprio","st":"Ideia","nota":"Extra = argola.","link":"","busca":"keychain","img":"","faixa":"","conc":"","pq":false}]}</script>
 
 <script>
 {
@@ -159,7 +270,11 @@ const brl=n=>isFinite(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BR
 let S=JSON.parse($('#state').textContent);
 const DEF=Object.fromEntries(S.ideas.map(i=>[i.id,i]));
 try{const d=localStorage.getItem('cat3d-draft');if(d){const o=JSON.parse(d);if(o&&o.ideas)S=o}}catch(e){}
-for(const i of S.ideas){for(const k of ['link','busca','img'])if(i[k]==null)i[k]=DEF[i.id]?.[k]||''}
+const DEFS=JSON.parse($('#state').textContent);
+S.fees=Object.assign({},DEFS.fees,S.fees);
+if((S.v||1)<2){const have=new Set(S.ideas.map(i=>i.id));for(const d of DEFS.ideas)if(d.pq&&!have.has(d.id))S.ideas.push(d);
+  for(const i of S.ideas)if(DEF[i.id]&&DEF[i.id].pq&&!i.pq)Object.assign(i,{pq:true,faixa:DEF[i.id].faixa,conc:DEF[i.id].conc});S.v=2}
+for(const i of S.ideas){for(const k of ['link','busca','img','faixa','conc'])if(i[k]==null)i[k]=DEF[i.id]?.[k]||''}
 const safeUrl=u=>/^(https:\/\/|data:image\/)/i.test(String(u||'').trim())?String(u).trim():'';
 const searchLinks=it=>{const q=encodeURIComponent(it.busca||it.nome);return `<a href="https://makerworld.com/en/search/models?keyword=${q}" target="_blank" rel="noopener">Buscar no MakerWorld</a> · <a href="https://www.printables.com/search/models?q=${q}" target="_blank" rel="noopener">Buscar no Printables</a>`};
 let sel=S.ideas[0]?.id, dirty=false, art=null, testPrice=null;
@@ -174,7 +289,8 @@ function channels(){const f=S.fees,I=Infinity;return[
   ["Shopee",[[0,80,f.s1p,f.s1f],[80,100,f.s2p,f.s2f],[100,200,f.s3p,f.s3f],[200,I,f.s4p,f.s4f]]],
   ["Mercado Livre Clássico",[[0,19,f.mlc,f.ml1],[19,49,f.mlc,f.ml2],[49,79,f.mlc,f.ml3],[79,I,f.mlc,f.mlFrete]]],
   ["Mercado Livre Premium",[[0,19,f.mlp,f.ml1],[19,49,f.mlp,f.ml2],[49,79,f.mlp,f.ml3],[79,I,f.mlp,f.mlFrete]]],
-  ["Amazon (Individual)",[[0,I,f.amzp,f.amzf]]]]}
+  ["Amazon (Individual)",[[0,I,f.amzp,f.amzf]]],
+  ["TikTok Shop",[[0,50,+f.tk1p+ +f.tkFrete+ +f.tkAfil,f.tk1f],[50,I,+f.tk2p+ +f.tkFrete+ +f.tkAfil,f.tk2f]]]]}
 const feeAt=(tiers,p)=>{const t=tiers.find(t=>p>=t[0]&&p<t[1])||tiers[tiers.length-1];return p*t[2]/100+(+t[3])};
 function suggest(tiers,c){const b=S.base,cands=[];
   for(const [lo,hi,pct,fx] of tiers){const d=1-pct/100-b.imposto/100-b.margem/100;if(d<=0)continue;
@@ -193,6 +309,8 @@ function renderForm(){const it=S.ideas.find(i=>i.id===sel);const F=$('#form');
   ${num('emb','Embalagem (R$)')}${num('extra','Extras: ímã, LED, tinta (R$)')}
   <label>Licença<select data-k="lic">${LIC.map(s=>`<option${s==it.lic?' selected':''}>${s}</option>`).join('')}</select></label>
   <label>Testar preço (R$)<input type="number" inputmode="decimal" min="0" step="any" id="tp" value="${testPrice??''}" placeholder="opcional"></label>
+  <label>Preço de mercado (faixa)<input data-k="faixa" value="${esc(it.faixa)}" placeholder="ex.: R$ 49 a 89"></label>
+  <label>Concorrência no Brasil<input data-k="conc" value="${esc(it.conc)}" placeholder="ex.: baixa"></label>
   <label class="full">Link do modelo (MakerWorld, Printables…)<input type="url" data-k="link" value="${esc(it.link)}" placeholder="https://"></label>
   <label class="full">Imagem: cole o endereço da imagem<input type="url" data-k="img" value="${esc(String(it.img||'').startsWith('data:')?'':it.img)}" placeholder="${String(it.img||'').startsWith('data:')?'foto enviada do computador':'https://… .jpg ou .png'}"></label>
   <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="filebtn">Enviar foto do computador<input type="file" accept="image/*" id="upImg"></label>${it.img?'<button id="rmImg">Remover imagem</button>':''}</div>
@@ -203,6 +321,7 @@ function renderRes(){const it=S.ideas.find(i=>i.id===sel);if(!it){$('#rTab').inn
   const im=safeUrl(it.img),ln=safeUrl(it.link);
   $('#rPic').innerHTML=(im?`<img src="${esc(im)}" alt="${esc(it.nome)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'A imagem não carregou. Confira o endereço.'}))">`:`<span class="noimg">Sem imagem ainda. Cole o endereço da imagem ou envie uma foto.</span>`)+
     `<p class="small">${ln?`<a href="${esc(ln)}" target="_blank" rel="noopener">Abrir modelo de referência</a> · `:''}${searchLinks(it)}</p>`;
+  $('#rMkt').innerHTML=(it.faixa||it.conc)?`${it.faixa?`<b>Mercado paga:</b> ${esc(it.faixa)}`:''}${it.faixa&&it.conc?' · ':''}${it.conc?`<b>Concorrência no BR:</b> ${esc(it.conc)}`:''}`:'';
   const c=cost(it);$('#rName').textContent=it.nome+' · '+CATS[it.cat][0];$('#rCost').textContent=brl(c.total);
   $('#rBar').innerHTML=c.parts.filter(p=>p[1]>0).map(p=>`<span style="width:${p[1]/c.total*100}%;background:${p[2]}" title="${p[0]}"></span>`).join('');
   $('#rLeg').innerHTML=c.parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${brl(p[1])}</span>`).join('');
@@ -211,22 +330,33 @@ function renderRes(){const it=S.ideas.find(i=>i.id===sel);if(!it){$('#rTab').inn
   channels().map(([n,t])=>{const p=suggest(t,c.total),r=profit(t,c.total,p),rt=tp?profit(t,c.total,tp):null;
     return `<tr><td>${n}</td><td><b>${brl(p)}</b></td><td>${brl(r.fee)}</td><td class="${r.lucro<0?'neg':''}">${brl(r.lucro)}</td>${rt?`<td class="${rt.lucro<0?'neg':'pos'}">${brl(rt.lucro)} <span class="mut">(${Math.round(rt.lucro/tp*100)}%)</span></td>`:''}</tr>`}).join('')+'</tbody>'}
 function licTag(l){const k=l==='Só uso pessoal'?'t-no':l==='Verificar'?'t-ver':'t-ok';return `<span class="tag ${k}">${esc(l)}</span>`}
-function renderCats(){const fs=$('#fStatus').value,ch=channels();
-  $('#cats').innerHTML=CATS.map((c,ci)=>{const list=S.ideas.filter(i=>i.cat==ci&&(!fs||i.st===fs));
+function renderCats(){const fs=$('#fStatus').value,fo=$('#fOrig').value,ch=channels();
+  $('#cats').innerHTML=CATS.map((c,ci)=>{const list=S.ideas.filter(i=>i.cat==ci&&(!fs||i.st===fs)&&(!fo||(fo==='pq')===!!i.pq)).sort((a,b)=>(b.pq?1:0)-(a.pq?1:0));
     return `<div class="cat" style="--cc:var(${c[1]})"><header><h3>${c[0]} <span class="mut small">${list.length}</span></h3><button class="chip" data-add="${ci}" aria-label="Nova ideia em ${c[0]}">+ ideia</button></header>`+
-    (list.length?list.map(i=>{const k=cost(i).total;const im=safeUrl(i.img);return `<button class="idea${i.id===sel?' sel':''}${im?' hasimg':''}" data-id="${esc(i.id)}">${im?`<img class="th" src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(i.nome)}${safeUrl(i.link)?' <span class="mut small">· tem link</span>':''}</b><span class="row"><span>${+i.g+(+i.purga||0)} g · ${i.h} h · ${esc(i.st)}</span>${licTag(i.lic)}</span><span class="row"><span>custo ${brl(k)}</span><span>Pix ${brl(suggest(ch[0][1],k))} · Shopee ${brl(suggest(ch[2][1],k))}</span></span></button>`}).join(''):'<p class="small mut" style="padding:10px 4px">Nada aqui ainda.</p>')+'</div>'}).join('')}
+    (list.length?list.map(i=>{const k=cost(i).total;const im=safeUrl(i.img);return `<button class="idea${i.id===sel?' sel':''}${im?' hasimg':''}" data-id="${esc(i.id)}">${im?`<img class="th" src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(i.nome)}${i.pq?' <span class="tag t-pq">pesquisa</span>':''}</b>${i.faixa||i.conc?`<span class="row"><span>${i.faixa?'mercado '+esc(i.faixa):''}</span><span>${i.conc?'concorrência: '+esc(i.conc):''}</span></span>`:''}<span class="row"><span>${+i.g+(+i.purga||0)} g · ${i.h} h · ${esc(i.st)}</span>${licTag(i.lic)}</span><span class="row"><span>custo ${brl(k)}</span><span>Pix ${brl(suggest(ch[0][1],k))} · Shopee ${brl(suggest(ch[2][1],k))}</span></span></button>`}).join(''):'<p class="small mut" style="padding:10px 4px">Nada aqui ainda.</p>')+'</div>'}).join('')}
 const BASE=[["filKg","Filamento (R$/kg)"],["kwh","Energia (R$/kWh)"],["watts","Consumo médio da A1 (W)"],["maq","Preço que pagou na impressora (R$)"],["vida","Vida útil estimada (h)"],["manut","Manutenção: bicos, placa (R$/h)"],["falha","Perda com falhas (%)"],["maoHora","Seu tempo vale (R$/h)"],["imposto","Imposto sobre venda (%)"],["margem","Margem de lucro desejada (%)"]];
-const FEES=[["mlc","ML Clássico (%)"],["mlp","ML Premium (%)"],["ml1","ML fixo até R$ 19"],["ml2","ML fixo R$ 19 a 48,99"],["ml3","ML fixo R$ 49 a 78,99"],["mlFrete","ML frete grátis acima de R$ 79 (R$)"],["s1p","Shopee até R$ 79,99 (%)"],["s1f","Shopee até R$ 79,99 (R$ fixo)"],["s2p","Shopee R$ 80 a 99,99 (%)"],["s2f","Shopee R$ 80 a 99,99 (R$)"],["s3p","Shopee R$ 100 a 199,99 (%)"],["s3f","Shopee R$ 100 a 199,99 (R$)"],["s4p","Shopee acima de R$ 200 (%)"],["s4f","Shopee acima de R$ 200 (R$)"],["amzp","Amazon comissão (%)"],["amzf","Amazon por item (R$)"],["card","Cartão/link de pagamento (%)"]];
+const FEES=[["mlc","ML Clássico (%)"],["mlp","ML Premium (%)"],["ml1","ML fixo até R$ 19"],["ml2","ML fixo R$ 19 a 48,99"],["ml3","ML fixo R$ 49 a 78,99"],["mlFrete","ML frete grátis acima de R$ 79 (R$)"],["s1p","Shopee até R$ 79,99 (%)"],["s1f","Shopee até R$ 79,99 (R$ fixo)"],["s2p","Shopee R$ 80 a 99,99 (%)"],["s2f","Shopee R$ 80 a 99,99 (R$)"],["s3p","Shopee R$ 100 a 199,99 (%)"],["s3f","Shopee R$ 100 a 199,99 (R$)"],["s4p","Shopee acima de R$ 200 (%)"],["s4f","Shopee acima de R$ 200 (R$)"],["amzp","Amazon comissão (%)"],["amzf","Amazon por item (R$)"],["card","Cartão/link de pagamento (%)"],["tk1p","TikTok abaixo de R$ 50 (%)"],["tk1f","TikTok abaixo de R$ 50 (R$ fixo)"],["tk2p","TikTok a partir de R$ 50 (%)"],["tk2f","TikTok a partir de R$ 50 (R$ fixo)"],["tkFrete","TikTok programa de frete (%)"],["tkAfil","TikTok comissão de afiliado (%)"]];
 const fields=(arr,obj,grp)=>arr.map(([k,l])=>`<label>${l}<input type="number" inputmode="decimal" step="any" min="0" data-g="${grp}" data-k="${k}" value="${obj[k]}"></label>`).join('');
-function renderAll(){renderForm();renderRes();renderCats()}
+function renderPick(){$('#pick').innerHTML=CATS.map((c,ci)=>`<optgroup label="${c[0]}">`+S.ideas.filter(i=>i.cat==ci).map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>${esc(i.nome)}</option>`).join('')+'</optgroup>').join('')}
+const SHORT=["Pix","Cartão","Shopee","ML Clás.","ML Prem.","Amazon","TikTok"];
+function renderAllTab(){const ch=channels();
+  $('#allTab').innerHTML=`<thead><tr><th>Produto</th><th>Custo</th>${SHORT.map(s=>`<th>${s}</th>`).join('')}<th>Mercado paga</th></tr></thead><tbody>`+
+  S.ideas.map(i=>{const k=cost(i).total;return `<tr><td><button class="lnk" data-id="${esc(i.id)}">${esc(i.nome)}</button></td><td>${brl(k)}</td>${ch.map(c=>`<td>${brl(suggest(c[1],k))}</td>`).join('')}<td>${esc(i.faixa)||'–'}</td></tr>`}).join('')+'</tbody>'}
+function renderAll(){renderForm();renderRes();renderCats();renderPick();renderAllTab()}
+const TABS=['ideias','precos','regras'];
+function showTab(){let h=location.hash.slice(1);const t=TABS.includes(h)?h:(h==='licencas'?'regras':h==='calculadora'?'precos':'ideias');
+  for(const n of TABS){$('#tab-'+n).hidden=n!==t;document.querySelector(`[data-tab=${n}]`).setAttribute('aria-current',n===t?'page':'false')}
+  if(h==='licencas')$('#licencas').scrollIntoView();else window.scrollTo(0,0)}
+addEventListener('hashchange',showTab);
+function goPrecos(){if(location.hash!=='#precos')location.hash='precos';else window.scrollTo(0,0)}
 function touch(){dirty=true;$('#saveBtn').disabled=false;$('#saveMsg').textContent='Alterações não salvas';try{localStorage.setItem('cat3d-draft',JSON.stringify(S))}catch(e){$('#saveMsg').textContent='Memória do navegador cheia: remova algumas fotos ou baixe o backup'}}
 
 $('#base').innerHTML=fields(BASE,S.base,'base');$('#fees').innerHTML=fields(FEES,S.fees,'fees');
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='tp'){testPrice=+t.value||null;renderRes();return}
-  if(t.dataset.g){S[t.dataset.g][t.dataset.k]=+t.value||0;touch();renderRes();renderCats();return}
+  if(t.id==='pick')return;if(t.dataset.g){S[t.dataset.g][t.dataset.k]=+t.value||0;touch();renderRes();renderCats();renderAllTab();return}
   if(t.closest('#form')&&t.dataset.k){const it=S.ideas.find(i=>i.id===sel);const k=t.dataset.k;
-    it[k]=['nome','nota','lic','st','link','img','busca'].includes(k)?t.value:(+t.value||0);touch();renderRes();renderCats()}});
+    it[k]=['nome','nota','lic','st','link','img','busca','faixa','conc'].includes(k)?t.value:(+t.value||0);touch();renderRes();renderCats();renderAllTab();if(k==='nome'||k==='cat')renderPick()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='upImg'&&t.files[0]){const it=S.ideas.find(i=>i.id===sel),r=new FileReader();
     r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');
@@ -235,22 +365,23 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='impFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.ideas||!o.base||!o.fees)throw 0;S=o;sel=S.ideas[0]?.id;
       $('#base').innerHTML=fields(BASE,S.base,'base');$('#fees').innerHTML=fields(FEES,S.fees,'fees');touch();renderAll();$('#saveMsg').textContent='Dados importados'}catch(err){$('#saveMsg').textContent='Arquivo inválido'}};r.readAsText(t.files[0]);t.value=''}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.id){sel=b.dataset.id;testPrice=null;renderAll();$('#calculadora').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-  else if(b.dataset.add){const id='n'+Date.now().toString(36);S.ideas.push({id,cat:+b.dataset.add,nome:'Nova ideia',g:50,purga:0,h:2,acab:10,emb:3,extra:0,lic:'Verificar',st:'Ideia',nota:''});sel=id;touch();renderAll();$('#calculadora').scrollIntoView();$('#form input[data-k=nome]').select()}
+  if(b.dataset.id){sel=b.dataset.id;testPrice=null;renderAll();goPrecos()}
+  else if(b.dataset.add){const id='n'+Date.now().toString(36);S.ideas.push({id,cat:+b.dataset.add,nome:'Nova ideia',g:50,purga:0,h:2,acab:10,emb:3,extra:0,lic:'Verificar',st:'Ideia',nota:'',link:'',busca:'',img:'',faixa:'',conc:'',pq:false});sel=id;touch();renderAll();goPrecos();$('#form input[data-k=nome]').select()}
   else if(b.id==='dup'){const it=S.ideas.find(i=>i.id===sel);const id='n'+Date.now().toString(36);S.ideas.push({...it,id,nome:it.nome+' (cópia)'});sel=id;touch();renderAll()}
   else if(b.id==='del'){if(b.dataset.c){S.ideas=S.ideas.filter(i=>i.id!==sel);sel=S.ideas[0]?.id;touch();renderAll()}else{b.dataset.c=1;b.textContent='Confirmar exclusão';b.classList.add('acc')}}
   else if(b.id==='rmImg'){S.ideas.find(i=>i.id===sel).img='';touch();renderAll()}
   else if(b.id==='expBtn'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='catalogo-3d-dados.json';document.body.appendChild(a);a.click();a.remove();$('#saveMsg').textContent='Backup baixado'}
   else if(b.id==='saveBtn')save()});
-$('#fStatus').addEventListener('change',renderCats);
+$('#fStatus').addEventListener('change',renderCats);$('#fOrig').addEventListener('change',renderCats);
+$('#pick').addEventListener('change',e=>{sel=e.target.value;testPrice=null;renderAll()});
 async function save(){if(!dirty)return;$('#saveBtn').disabled=true;$('#saveMsg').textContent='Salvando…';
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
   const html=TEMPLATE.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,z)=>a+json+z);
   if(!art){$('#saveMsg').textContent='Salvo só neste navegador';dirty=false;return}
   try{await art.publish(html);try{localStorage.removeItem('cat3d-draft')}catch(e){};dirty=false;$('#saveMsg').textContent='Salvo'}
   catch(err){$('#saveBtn').disabled=false;$('#saveMsg').textContent='Não foi possível salvar aqui ('+String(err?.code||err?.message||'erro').slice(0,40)+'). O rascunho fica neste navegador.'}}
-renderAll();
+renderAll();showTab();
 if(window.claude?.use)window.claude.use('artifact').then(a=>{art=a}).catch(()=>{});
 }
 </script>
